@@ -1,0 +1,21 @@
+{
+  "name": "geo-buyer-prompts",
+  "version": "1.0.0",
+  "description": "Open, brand-neutral bilingual benchmark of 120 realistic buyer-to-AI prompts across 5 industries with a reproducible 5-metric GEO scoring rubric.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "render": "node scripts/render.mjs --write",
+    "validate": "node scripts/validate.mjs",
+    "test": "node scripts/validate.mjs && node --test test/*.test.js"
+  },
+  "author": "FANGXI (深圳市方曦智能科技有限公司) <vinsonwrs@gmail.com> (https://fangxi.tech/)",
+  "license": "MIT",
+  "homepage": "https://fangxi.tech/diagnosis/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fangxi-tech/geo-buyer-prompts.git"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fangxi-tech/geo-buyer-prompts/schemas/prompts-v1.schema.json",
+  "title": "geo-buyer-prompts dataset v1",
+  "type": "array",
+  "minItems": 60,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "industry", "intent", "market", "text"],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]{2}-\\d{3}$"
+      },
+      "industry": {
+        "type": "string",
+        "enum": ["global-export", "consumer", "beauty", "manufacturing", "b2b-saas"]
+      },
+      "intent": {
+        "type": "string",
+        "enum": ["discovery", "shortlist", "comparison", "verification"]
+      },
+      "market": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "text": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["en", "zh-CN"],
+        "properties": {
+          "en": { "type": "string", "minLength": 20 },
+          "zh-CN": { "type": "string", "minLength": 12 }
+        }
+      }
+    }
+  }
+}

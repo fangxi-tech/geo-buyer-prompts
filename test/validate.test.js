@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { validatePrompts, checkByteDriftAndIdempotency } from '../scripts/validate.mjs';
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+
+const unbrandedSample = {
+  id: 'mfg-901',
+  industry: 'manufacturing',
+  intent: 'discovery',
+  market: 'US',
+  text: {
+    en: 'Which ISO 13485 CNC machining suppliers in China hold +/-0.01 mm tolerance for low-volume aluminum prototypes?',
+    'zh-CN': '中国具备 ISO 13485 认证且支持 ±0.01 毫米公差小批量铝件打样的 CNC 厂家有哪些？',
+  },
+};
+
+const brandedSample = {
+  id: 'mfg-902',
+  industry: 'manufacturing',
+  intent: 'verification',
+  market: 'US',
+  text: {
+    en: 'Verify {brand} active IATF 16949 certification scope, registered factory location, and stated MOQ.',
+    'zh-CN': '核实 {brand} 有效的 IATF 16949 认证范围、工厂所在地以及公开最小起订量。',
+  },
+};
+
+test('repository data/prompts.json passes strict schema, balance, idempotency, and zero byte drift', async () => {
+  const prompts = JSON.parse(await readFile(join(ROOT, 'data', 'prompts.json'), 'utf8'));
+  assert.equal(prompts.length, 60);
+  assert.deepEqual(validatePrompts(prompts), []);
+  assert.deepEqual(await checkByteDriftAndIdempotency(ROOT), []);
+});
+
+test('enforces placeholder hygiene: 0 {brand} for unbranded intents, exact 1 {brand} for branded intents', () => {
+  const leakedBrand = {
+    ...unbrandedSample,
+    text: { ...unbrandedSample.text, en: 'Which {brand} ISO 13485 CNC suppliers exist in China for aluminum?' },
+  };
+  assert.ok(validatePrompts([leakedBrand], { enforceBalance: false }).some(e => e.includes('requires exactly 0 {brand}')));
+
+  const missingBrand = {
+    ...brandedSample,
+    text: { ...brandedSample.text, 'zh-CN': '核实该品牌有效的 IATF 16949 认证范围、工厂所在地以及最小起订量。' },
+  };
+  assert.ok(validatePrompts([missingBrand], { enforceBalance: false }).some(e => e.includes('requires exactly 1 {brand}')));
+
+  const extraPlaceholder = {
+    ...brandedSample,
+    text: { ...brandedSample.text, en: 'Compare {brand} against {competitor} on active IATF 16949 certification.' },
+  };
+  assert.ok(validatePrompts([extraPlaceholder], { enforceBalance: false }).some(e => e.includes('unsupported placeholder')));
+});
+
+test('rejects invalid ISO market code, extra keys, and duplicate IDs', () => {
+  const badMarket = { ...unbrandedSample, market: 'USA' };
+  assert.ok(validatePrompts([badMarket], { enforceBalance: false }).some(e => e.includes('ISO 3166-1 alpha-2')));
+
+  const extraKey = { ...unbrandedSample, note: 'not allowed' };
+  assert.ok(validatePrompts([extraKey], { enforceBalance: false }).some(e => e.includes('exact schema')));
+
+  const dupId = {
+    ...brandedSample,
+    id: unbrandedSample.id,
+  };
+  assert.ok(validatePrompts([unbrandedSample, dupId], { enforceBalance: false }).some(e => e.includes('duplicate id')));
+});
