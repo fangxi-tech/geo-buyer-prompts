@@ -1,4 +1,4 @@
-# Reproducible 5-Metric GEO Scoring Protocol (v1.1)
+# Reproducible 5-Metric GEO Scoring Protocol (v1.2)
 
 This protocol defines a rubric that two independent human raters (or a calibrated evaluator) can apply consistently across platforms and over time. Every column named below exists in [`scoring-sheet.csv`](./scoring-sheet.csv).
 
@@ -10,9 +10,13 @@ Freeze three artifacts before collecting any baseline answers:
 2. **Dated Market-Specific Evidence Sheet**: Verified ground-truth prices, SKU model numbers, regional voltage/plug specs, certifications (UL/CE/IATF/NMPA/SOC 2), warranty terms, and deployment options, each with an effective date and a source URL. The attributes listed here are the only ones a claim can be checked against.
 3. **Prompt Split**: Keep **unbranded runs** (`discovery`, `shortlist`) strictly separate from **branded runs** (`comparison`, `verification`, where `{brand}` is substituted once by the prompt). Never average branded Mention/Top-3 rates with unbranded discovery rates.
 
-### Which prompts apply to a given target
+### Building the prompt set for a target
 
-Unbranded prompts name a concrete category (espresso machines, PCBA contract manufacturers, CRM systems). Score a target only on unbranded prompts whose category it actually competes in, and record every other unbranded prompt as `NOT_APPLICABLE` in `status_or_error`. A `NOT_APPLICABLE` row is excluded from every denominator. If fewer than 3 unbranded prompts apply, write additional prompts for the target's category in the same style and report them as an extension set, separate from this dataset.
+Generate the prompt set from the templates: describe the target in a brand profile (category, market, requirements, brand, product, competitors, comparison dimensions, facts to verify) and run `node scripts/instantiate.mjs <profile.json>`. Every generated prompt applies to the target, and the generated `scoring-sheet.csv` already has one row per prompt and repeat. Freeze the profile together with the alias table and the evidence sheet: changing a requirement changes the question, so results from different profile versions are not comparable. Every item in the profile's `facts` list must have an entry in the evidence sheet.
+
+The reference prompts in `data/prompts.json` each name a concrete category (espresso machines, PCBA contract manufacturers, CRM systems). If you score them directly instead of generating a set, score a target only on the prompts whose category it actually competes in and record every other one as `NOT_APPLICABLE` in `status_or_error`. A `NOT_APPLICABLE` row is excluded from every denominator.
+
+Templates come in three styles per intent. Report results per style as well as pooled, since a large gap between styles means the outcome depends on phrasing.
 
 ## 2. Anti-Variance Sampling Setup
 
@@ -66,7 +70,7 @@ The complete column set of [`scoring-sheet.csv`](./scoring-sheet.csv), in order.
 
 | Column | Filled by | Meaning |
 | --- | --- | --- |
-| `prompt_id` | dataset | Prompt identifier from `data/prompts.json` |
+| `prompt_id` | dataset | Prompt identifier: `<profile_id>:<template_id>:<lang>` for generated sets, or the id from `data/prompts.json` |
 | `industry` | dataset | Industry of the prompt |
 | `intent` | dataset | `discovery`, `shortlist`, `comparison`, or `verification` |
 | `market` | dataset | ISO 3166-1 alpha-2 market code |

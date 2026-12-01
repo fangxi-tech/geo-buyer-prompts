@@ -2,7 +2,8 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { renderAll } from './render.mjs';
+import { renderAll, loadSources } from './render.mjs';
+import { validateTemplates, validateProfile } from './instantiate.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -122,26 +123,16 @@ export function validatePrompts(prompts, { enforceBalance = true } = {}) {
 }
 
 export async function checkByteDriftAndIdempotency(rootDir = ROOT) {
-  const prompts = JSON.parse(await readFile(join(rootDir, 'data', 'prompts.json'), 'utf8'));
-  const pass1 = renderAll(prompts);
-  const pass2 = renderAll(prompts);
+  const { prompts, templates, exampleProfile } = await loadSources(rootDir);
+  const pass1 = renderAll(prompts, templates, exampleProfile);
+  const pass2 = renderAll(prompts, templates, exampleProfile);
   const drift = [];
 
-  for (const key of Object.keys(pass1)) {
-    if (pass1[key] !== pass2[key]) {
-      drift.push(`renderAll.${key}: non-deterministic output between consecutive renders`);
+  for (const [rel, expected] of Object.entries(pass1)) {
+    if (expected !== pass2[rel]) {
+      drift.push(`${rel}: non-deterministic output between consecutive renders`);
+      continue;
     }
-  }
-
-  const targets = [
-    ['data/prompts.csv', pass1.promptsCsv],
-    ['data/prompts.jsonl', pass1.promptsJsonl],
-    ['rubrics/scoring-sheet.csv', pass1.scoringSheetCsv],
-    ['README.md', pass1.readmeEn],
-    ['README.zh-CN.md', pass1.readmeZh],
-  ];
-
-  for (const [rel, exp] of targets) {
     let actual = '';
     try {
       actual = await readFile(join(rootDir, rel), 'utf8');
@@ -151,8 +142,8 @@ export async function checkByteDriftAndIdempotency(rootDir = ROOT) {
     }
     if (actual.includes('\r\n')) {
       drift.push(`${rel}: contains CRLF line endings (expected LF)`);
-    } else if (actual !== exp) {
-      drift.push(`${rel}: out of sync with data/prompts.json (run \`npm run render\`)`);
+    } else if (actual !== expected) {
+      drift.push(`${rel}: out of sync with its sources (run \`npm run render\`)`);
     }
   }
   return drift;
@@ -161,13 +152,17 @@ export async function checkByteDriftAndIdempotency(rootDir = ROOT) {
 // Compare as file URLs: a raw `file://${argv[1]}` never matches when the path contains spaces or
 // non-ASCII characters, which silently skipped this entry point.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const prompts = JSON.parse(await readFile(join(ROOT, 'data', 'prompts.json'), 'utf8'));
-  const schemaErrors = validatePrompts(prompts);
+  const { prompts, templates, exampleProfile } = await loadSources(ROOT);
+  const schemaErrors = [
+    ...validatePrompts(prompts),
+    ...validateTemplates(templates),
+    ...validateProfile(exampleProfile, { templates }).map(e => `examples/profile.example.json: ${e}`),
+  ];
   const driftErrors = schemaErrors.length ? [] : await checkByteDriftAndIdempotency(ROOT);
   const allErrors = [...schemaErrors, ...driftErrors];
   if (allErrors.length) {
     console.error('Validation failed:\n- ' + allErrors.join('\n- '));
     process.exit(1);
   }
-  console.log(`Validation passed: ${prompts.length} paired scenarios (${prompts.length * 2} prompts), 0 schema errors, 0 byte drift across 5 generated files.`);
+  console.log(`Validation passed: ${templates.length} templates, ${prompts.length} reference scenarios (${prompts.length * 2} prompts), 0 schema errors, 0 byte drift across generated files.`);
 }

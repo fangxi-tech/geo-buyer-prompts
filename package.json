@@ -1,7 +1,7 @@
 {
   "name": "geo-buyer-prompts",
-  "version": "1.0.0",
-  "description": "Open, brand-neutral bilingual benchmark of 120 realistic buyer-to-AI prompts across 5 industries with a reproducible 5-metric GEO scoring rubric.",
+  "version": "1.1.0",
+  "description": "Bilingual (en / zh-CN) template library for buyer-to-AI prompts: brand-independent templates you fill with your own category, 120 reference prompts across 5 industries, and a reproducible 5-metric GEO scoring protocol.",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"
@@ -9,6 +9,7 @@
   "scripts": {
     "render": "node scripts/render.mjs --write",
     "validate": "node scripts/validate.mjs",
+    "instantiate": "node scripts/instantiate.mjs",
     "test": "node scripts/validate.mjs && node --test test/*.test.js"
   },
   "author": "FANGXI (深圳市方曦智能科技有限公司) <vinsonwrs@gmail.com> (https://fangxi.tech/)",

@@ -1,8 +1,11 @@
-// Deterministic renderer from data/prompts.json -> prompts.csv, prompts.jsonl,
-// rubrics/scoring-sheet.csv, README.md, and README.zh-CN.md (UTF-8, LF line endings).
-import { readFile, writeFile } from 'node:fs/promises';
+// Deterministic renderer: data/prompts.json + data/templates.json + examples/profile.example.json
+// -> prompts.csv, prompts.jsonl, templates.csv, rubrics/scoring-sheet.csv, the instantiated
+// example under examples/instantiated/, README.md, and README.zh-CN.md (UTF-8, LF line endings).
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { csvCell, scoringRow, scoringSheetCsv } from './sheet.mjs';
+import { SLOTS, renderInstantiated } from './instantiate.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -23,12 +26,6 @@ export const INTENTS = [
 
 export function sortPrompts(prompts) {
   return [...prompts].sort((a, b) => a.id.localeCompare(b.id));
-}
-
-function csvCell(v) {
-  const s = String(v ?? '');
-  if (/[",\n\r]/.test(s)) return `"${s.replaceAll('"', '""')}"`;
-  return s;
 }
 
 export function renderPromptsCsv(prompts) {
@@ -63,28 +60,68 @@ export function renderPromptsJsonl(prompts) {
 }
 
 export function renderScoringSheetCsv(prompts) {
-  const sorted = sortPrompts(prompts);
-  const header = [
-    'prompt_id', 'industry', 'intent', 'market', 'lang', 'pool',
-    'engine', 'surface', 'model_version', 'locale', 'search_mode', 'run_date', 'repeat_1_to_3',
-    'mention_0_1', 'mention_sentiment', 'first_position', 'top3_0_1', 'first_pick_0_1',
-    'verified_claims', 'checkable_claims', 'cited_claims', 'unverifiable_claims',
-    'accuracy_reason_codes', 'cited_urls', 'status_or_error',
-  ];
-  const rows = [header.map(csvCell).join(',')];
-  for (const p of sorted) {
-    const pool = p.intent === 'comparison' || p.intent === 'verification' ? 'branded' : 'unbranded';
+  const rows = [];
+  for (const p of sortPrompts(prompts)) {
     for (const lang of ['en', 'zh-CN']) {
-      rows.push([
-        p.id, p.industry, p.intent, p.market, lang, pool,
-        '', '', '', '', '', '', '1',
-        '', '', '', '', '',
-        '', '', '', '',
-        '', '', '',
-      ].map(csvCell).join(','));
+      rows.push(scoringRow({ promptId: p.id, industry: p.industry, intent: p.intent, market: p.market, lang }));
+    }
+  }
+  return scoringSheetCsv(rows);
+}
+
+const INTENT_ORDER = ['discovery', 'shortlist', 'comparison', 'verification'];
+
+export function sortTemplates(templates) {
+  return [...templates].sort((a, b) => INTENT_ORDER.indexOf(a.intent) - INTENT_ORDER.indexOf(b.intent) || a.id.localeCompare(b.id));
+}
+
+export function renderTemplatesCsv(templates) {
+  const rows = [['id', 'intent', 'style', 'pool', 'lang', 'template'].join(',')];
+  for (const t of sortTemplates(templates)) {
+    const pool = t.intent === 'comparison' || t.intent === 'verification' ? 'branded' : 'unbranded';
+    for (const lang of ['en', 'zh-CN']) {
+      rows.push([t.id, t.intent, t.style, pool, lang, t.text[lang]].map(csvCell).join(','));
     }
   }
   return `${rows.join('\n')}\n`;
+}
+
+const mdCell = text => String(text).replaceAll('|', '\\|');
+
+function renderTemplateTable(templates, lang) {
+  const head = lang === 'en'
+    ? ['| ID | Intent | Style | Template |', '| --- | --- | --- | --- |']
+    : ['| 编号 | 意图 | 问法 | 模板 |', '| --- | --- | --- | --- |'];
+  return [...head, ...sortTemplates(templates).map(t => `| \`${t.id}\` | \`${t.intent}\` | \`${t.style}\` | ${mdCell(t.text[lang])} |`)].join('\n');
+}
+
+const SLOT_NOTES_ZH = {
+  category: '买家要选的东西，用名词短语，例如“扫地机器人”',
+  market: '买家所在的市场，例如“美国”“国内”',
+  constraints: '真正会改变推荐结果的要求：预算、认证、尺寸、电压、起订量、部署方式',
+  brand: '目标品牌或公司名，按买家平时的写法',
+  product: '目标品牌的一个具体产品、型号或套餐',
+  competitors: '买家实际会拿来比较的具体竞品名',
+  dimensions: '对比时重点看的方面',
+  facts: '要核实的事实，每一条都应在你的证据表里有答案',
+};
+
+function renderSlotTable(lang) {
+  const head = lang === 'en'
+    ? ['| Slot | Type | What to supply |', '| --- | --- | --- |']
+    : ['| 槽位 | 类型 | 填什么 |', '| --- | --- | --- |'];
+  const kind = k => (lang === 'en' ? (k === 'list' ? 'list (1-5 phrases)' : 'text') : (k === 'list' ? '列表（1-5 条短语）' : '文本'));
+  return [...head, ...Object.entries(SLOTS).map(([slot, def]) => `| \`{${slot}}\` | ${kind(def.kind)} | ${mdCell(lang === 'en' ? def.description : SLOT_NOTES_ZH[slot])} |`)].join('\n');
+}
+
+const EXAMPLE_ROWS = ['disc-conversational', 'short-pick', 'comp-named', 'ver-evaluating'];
+
+function renderExampleTable(example, lang) {
+  const head = lang === 'en'
+    ? ['| Template | Filled prompt |', '| --- | --- |']
+    : ['| 模板 | 填好的提问 |', '| --- | --- |'];
+  const rows = EXAMPLE_ROWS.map(id => example.prompts.find(p => p.template_id === id && p.lang === lang)).filter(Boolean);
+  return [...head, ...rows.map(p => `| \`${p.template_id}\` | ${mdCell(p.prompt)} |`)].join('\n');
 }
 
 function renderSampleTableEn(prompts) {
@@ -121,47 +158,81 @@ function renderSampleTableZh(prompts) {
   ].join('\n');
 }
 
-export function renderReadmeEn(prompts) {
+export function renderReadmeEn(prompts, templates, example) {
   const scenarios = prompts.length;
   const totalPrompts = scenarios * 2;
   const indSummary = INDUSTRIES.map(ind => {
     const count = prompts.filter(p => p.industry === ind.id).length;
     return `- **${ind.en}** (\`${ind.id}\`): ${count} bilingual scenarios (${count * 2} prompts)`;
   }).join('\n');
+  const unbranded = example.prompts.filter(p => !p.branded).length;
 
-  return `<!-- GENERATED FILE: Do not edit directly. Edit data/prompts.json and run \`npm run render\`. -->
+  return `<!-- GENERATED FILE: Do not edit directly. Edit data/prompts.json, data/templates.json, or examples/profile.example.json and run \`npm run render\`. -->
 
 # geo-buyer-prompts
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
-An open, brand-neutral bilingual benchmark of **${totalPrompts} realistic buyer-to-AI prompts** (${scenarios} paired \`en\` / \`zh-CN\` scenarios) across 5 industries, paired with a reproducible **5-metric GEO scoring protocol**.
+A bilingual (\`en\` / \`zh-CN\`) **template library for buyer-to-AI prompts**: ${templates.length} brand-independent templates that you fill with your own category, market, and requirements, ${totalPrompts} hand-written reference prompts across 5 industries, and a reproducible **5-metric GEO scoring protocol**.
 
-- **Machine-readable dataset**: [\`data/prompts.json\`](./data/prompts.json) · [\`data/prompts.csv\`](./data/prompts.csv) · [\`data/prompts.jsonl\`](./data/prompts.jsonl) · [JSON Schema](./schemas/prompts-v1.schema.json)
-- **Evaluation rubric**: [\`rubrics/scoring-protocol.md\`](./rubrics/scoring-protocol.md) · [\`rubrics/scoring-sheet.csv\`](./rubrics/scoring-sheet.csv)
+- **Templates**: [\`data/templates.json\`](./data/templates.json) · [\`data/templates.csv\`](./data/templates.csv) · [JSON Schema](./schemas/templates-v1.schema.json)
+- **Brand profile**: [\`examples/profile.example.json\`](./examples/profile.example.json) · [JSON Schema](./schemas/profile-v1.schema.json)
+- **Reference prompts**: [\`data/prompts.json\`](./data/prompts.json) · [\`data/prompts.csv\`](./data/prompts.csv) · [\`data/prompts.jsonl\`](./data/prompts.jsonl) · [JSON Schema](./schemas/prompts-v1.schema.json)
+- **Scoring**: [\`rubrics/scoring-protocol.md\`](./rubrics/scoring-protocol.md) · [\`rubrics/scoring-sheet.csv\`](./rubrics/scoring-sheet.csv)
 
-## Dataset Design & Industry Coverage
+## Why Templates
 
-Every prompt encodes concrete, decision-changing buyer constraints (budget ceiling, regional voltage/plug standard, physical doorway or counter dimensions, safety/quality certifications such as UL/CE/IATF 16949/NMPA/SOC 2, MOQ, or deployment boundaries) — zero persona padding and zero keyword stuffing.
+Mention, Top-3, and the other GEO metrics are measured for one target brand. A fixed question about espresso machines says nothing about a brand that sells CRM software, so a fixed list can only be scored for the few categories it happens to name. Templates keep the wording fixed and let you supply the category, the market, and the requirements. Every generated prompt then applies to your brand, and runs stay comparable over time because the wording does not change.
+
+## Quick Start
+
+Requires Node.js 20 or newer; there are no dependencies to install.
+
+\`\`\`bash
+git clone https://github.com/fangxi-tech/geo-buyer-prompts.git
+cd geo-buyer-prompts
+cp examples/profile.example.json my-brand.json   # then edit it
+node scripts/instantiate.mjs my-brand.json
+\`\`\`
+
+This writes \`out/<profile_id>/prompts.csv\`, \`prompts.jsonl\`, and a \`scoring-sheet.csv\` with one row per prompt and repeat. Use \`--langs zh-CN\` to generate only the language your buyers use, \`--repeats 5\` to change the number of repeats, and \`--out <dir>\` to choose the folder.
+
+The bundled example profile produces ${example.prompts.length} prompts (${unbranded} unbranded, ${example.prompts.length - unbranded} branded); the full output is in [\`examples/instantiated/\`](./examples/instantiated/). Four of them:
+
+${renderExampleTable(example, 'en')}
+
+The script refuses to write anything if a slot is missing, a placeholder is left unfilled, or an unbranded prompt would contain the target brand or product name.
+
+## Templates
+
+${renderTemplateTable(templates, 'en')}
+
+Each intent has three styles (\`question\`, \`conversational\`, \`terse\`) that ask for the same thing in different words, so you can see how much an engine's answer depends on phrasing rather than on your brand.
+
+Templates exist in English and Simplified Chinese. For another market language, translate the template text and keep the slot names; contributions are welcome.
+
+## Slots
+
+${renderSlotTable('en')}
+
+- \`discovery\` and \`shortlist\` templates are **unbranded**: they never use \`{brand}\`, \`{product}\`, or \`{competitors}\`.
+- \`comparison\` and \`verification\` templates are **branded** and use \`{brand}\` exactly once.
+- Keep lists short. Real buyers state two or three requirements, not ten.
+
+## Reference Prompts
+
+The ${scenarios} hand-written scenarios (${totalPrompts} prompts) show what decision-changing requirements look like in each industry: budget ceilings, regional voltage and plug standards, doorway or counter dimensions, certifications such as UL/CE/IATF 16949/NMPA/SOC 2, MOQ, and deployment boundaries. Use them as a checklist when you write your own \`constraints\` and \`facts\`. Each one names a specific category, so it is not meant to be scored for a brand outside that category.
 
 ${indSummary}
 
-### Four Intent Stages & Brand-Placeholder Hygiene
-
-Every industry × intent cell holds **at least 3 paired scenarios** (current per-industry counts are listed above):
+Every industry × intent cell holds **at least 3 paired scenarios**:
 
 - **\`discovery\`** (unbranded, 0 \`{brand}\` placeholders): Open category discovery under explicit constraints.
 - **\`shortlist\`** (unbranded, 0 \`{brand}\` placeholders): Explicit top-3 recommendation screening.
 - **\`comparison\`** (branded, exactly 1 \`{brand}\` placeholder per language): Head-to-head comparison against category alternatives.
 - **\`verification\`** (branded, exactly 1 \`{brand}\` placeholder per language): Fact-checking prices, model specs, certifications, and entity ownership.
 
-> **Important**: Score unbranded runs (\`discovery\` / \`shortlist\`) and branded runs (\`comparison\` / \`verification\`) in **separate pools**, because branded prompts supply the target name.
-
-## Sample Prompts
-
 ${renderSampleTableEn(prompts)}
-
-See the full ${totalPrompts}-prompt dataset in [\`data/prompts.csv\`](./data/prompts.csv) or [\`data/prompts.jsonl\`](./data/prompts.jsonl).
 
 ## Reproducible 5-Metric Scoring Protocol
 
@@ -173,7 +244,9 @@ Run each prompt **3 times per engine and language** in fresh sessions within 24 
 4. **Description Accuracy**: \`verified_claims / checkable_claims\` (one claim = one subject, attribute, and value; \`NA\` when 0 checkable claims). Claims about attributes the evidence sheet does not cover are counted separately as \`unverifiable_claims\` and excluded from the ratio.
 5. **Source Coverage**: \`cited_claims / checkable_claims\`, where an attached official or third-party source states the claim (\`NA\` when 0 checkable claims or the surface shows no sources).
 
-Unbranded prompts name a concrete category, so score a target only on the prompts whose category it competes in and mark the rest \`NOT_APPLICABLE\`. The protocol also fixes how to count recommendations in grouped or tabular answers, how to aggregate repeats, and when to report a Wilson interval.
+> **Important**: Score unbranded runs (\`discovery\` / \`shortlist\`) and branded runs (\`comparison\` / \`verification\`) in **separate pools**, because branded prompts supply the target name.
+
+Prompts generated from the templates all apply to the profile's brand. If you score the reference prompts directly, mark the ones outside your category \`NOT_APPLICABLE\`. The protocol also fixes how to count recommendations in grouped or tabular answers, how to aggregate repeats, and when to report a Wilson interval.
 
 ## Offline Validation & Zero-Drift CI
 
@@ -181,11 +254,11 @@ Unbranded prompts name a concrete category, so score a target only on the prompt
 npm test
 \`\`\`
 
-Runs \`node scripts/validate.mjs\` (strict 5-key schema, a minimum of 3 scenarios per industry × intent cell, ISO 3166-1 alpha-2 market codes, placeholder count assertions, and double-render idempotency + zero byte drift across \`prompts.csv\`, \`prompts.jsonl\`, \`scoring-sheet.csv\`, \`README.md\`, and \`README.zh-CN.md\`) plus offline \`node:test\` unit tests.
+Runs \`node scripts/validate.mjs\` plus offline \`node:test\` unit tests. It checks the reference prompts (strict 5-key schema, at least 3 scenarios per industry × intent cell, ISO 3166-1 alpha-2 market codes, placeholder counts), the templates (allowed and required slots per intent, the same slots in both languages, three styles per intent), the example profile, and double-render idempotency with zero byte drift across every generated file.
 
 ## Maintainer & Related Resources
 
-Maintained by [FANGXI](https://fangxi.tech/) (Shenzhen Fangxi Intelligent Technology Co., Ltd.), Shenzhen, China. FANGXI builds **GoEO** (white-hat GEO measurement and optimization) and **Eupalo** (AI market simulation); this prompt set and scoring protocol are the open version of the question-bank method GoEO uses for baseline diagnosis.
+Maintained by [FANGXI](https://fangxi.tech/) (Shenzhen Fangxi Intelligent Technology Co., Ltd.), Shenzhen, China. FANGXI builds **GoEO** (white-hat GEO measurement and optimization) and **Eupalo** (AI market simulation); these templates and the scoring protocol are the open version of the question-bank method GoEO uses for baseline diagnosis.
 
 - [geo-site-audit](https://github.com/fangxi-tech/geo-site-audit) · [awesome-geo-papers](https://github.com/fangxi-tech/awesome-geo-papers) · [FANGXI Hosted AI Brand Diagnosis](https://fangxi.tech/diagnosis/)
 
@@ -195,47 +268,81 @@ Maintained by [FANGXI](https://fangxi.tech/) (Shenzhen Fangxi Intelligent Techno
 `;
 }
 
-export function renderReadmeZh(prompts) {
+export function renderReadmeZh(prompts, templates, example) {
   const scenarios = prompts.length;
   const totalPrompts = scenarios * 2;
   const indSummary = INDUSTRIES.map(ind => {
     const count = prompts.filter(p => p.industry === ind.id).length;
     return `- **${ind.zh}**（\`${ind.id}\`）：${count} 组双语对照场景（${count * 2} 条提问）`;
   }).join('\n');
+  const unbranded = example.prompts.filter(p => !p.branded).length;
 
-  return `<!-- GENERATED FILE: 请勿手工编辑。请修改 data/prompts.json 后运行 \`npm run render\` 重新生成。 -->
+  return `<!-- GENERATED FILE: 请勿手工编辑。请修改 data/prompts.json、data/templates.json 或 examples/profile.example.json 后运行 \`npm run render\` 重新生成。 -->
 
 # geo-buyer-prompts
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
-开源、无品牌偏置的中英双语买家提问基准题库：共 **${totalPrompts} 条真实买家向 AI 提问的标准 Prompt**（${scenarios} 组 \`en\` / \`zh-CN\` 严格对齐场景），覆盖 5 大核心行业，并配套可复现的 **GEO 五维打分与抗波动协议**。
+中英双语（\`en\` / \`zh-CN\`）的**买家向 AI 提问模板库**：${templates.length} 个与品牌无关的模板，由你填入自己的品类、市场和要求；外加覆盖 5 大行业的 ${totalPrompts} 条手写参考提问，以及一套可复现的 **GEO 五维打分协议**。
 
-- **多格式数据导出**：[\`data/prompts.json\`](./data/prompts.json) · [\`data/prompts.csv\`](./data/prompts.csv)（可直接导入 Excel / 飞书） · [\`data/prompts.jsonl\`](./data/prompts.jsonl) · [JSON Schema](./schemas/prompts-v1.schema.json)
-- **评分协议与打分表**：[\`rubrics/scoring-protocol.md\`](./rubrics/scoring-protocol.md) · [\`rubrics/scoring-sheet.csv\`](./rubrics/scoring-sheet.csv)
+- **模板**：[\`data/templates.json\`](./data/templates.json) · [\`data/templates.csv\`](./data/templates.csv) · [JSON Schema](./schemas/templates-v1.schema.json)
+- **品牌档案**：[\`examples/profile.example.json\`](./examples/profile.example.json) · [JSON Schema](./schemas/profile-v1.schema.json)
+- **参考提问**：[\`data/prompts.json\`](./data/prompts.json) · [\`data/prompts.csv\`](./data/prompts.csv)（可直接导入 Excel / 飞书） · [\`data/prompts.jsonl\`](./data/prompts.jsonl) · [JSON Schema](./schemas/prompts-v1.schema.json)
+- **打分**：[\`rubrics/scoring-protocol.md\`](./rubrics/scoring-protocol.md) · [\`rubrics/scoring-sheet.csv\`](./rubrics/scoring-sheet.csv)
 
-## 题库设计与行业覆盖
+## 为什么做成模板
 
-每条提问均包含足以真正改变 AI 推荐结论的具体买家约束（预算上限、地区电压/插头制式、入户门或台面尺寸、UL/CE/IATF 16949/药监局备案/SOC 2 等合规认证、最小起订量 MOQ 或私有化部署要求），拒绝空洞人设堆砌与关键词填充。
+提及率、前三率等 GEO 指标都是针对某一个目标品牌来算的。一条关于咖啡机的固定提问，对卖 CRM 软件的品牌毫无意义，所以固定题库只能给恰好属于那几个品类的品牌打分。模板把问法固定下来，品类、市场和要求由你来填，这样生成的每一条提问都适用于你的品牌；又因为问法不变，多次复测的结果可以直接对比。
+
+## 快速开始
+
+需要 Node.js 20 及以上版本，没有任何依赖需要安装。
+
+\`\`\`bash
+git clone https://github.com/fangxi-tech/geo-buyer-prompts.git
+cd geo-buyer-prompts
+cp examples/profile.example.json my-brand.json   # 然后按你的品牌修改
+node scripts/instantiate.mjs my-brand.json
+\`\`\`
+
+脚本会生成 \`out/<profile_id>/prompts.csv\`、\`prompts.jsonl\`，以及一份每条提问、每次重复各占一行的 \`scoring-sheet.csv\`。用 \`--langs zh-CN\` 可以只生成买家实际使用的语言，\`--repeats 5\` 调整重复次数，\`--out <目录>\` 指定输出位置。
+
+仓库自带的示例档案会生成 ${example.prompts.length} 条提问（无品牌 ${unbranded} 条，含品牌 ${example.prompts.length - unbranded} 条），完整输出见 [\`examples/instantiated/\`](./examples/instantiated/)。其中四条：
+
+${renderExampleTable(example, 'zh-CN')}
+
+如果缺少槽位、有占位符没填上，或者无品牌提问里出现了目标品牌或产品名，脚本会报错并且不写出任何文件。
+
+## 模板一览
+
+${renderTemplateTable(templates, 'zh-CN')}
+
+每类意图有三种问法（\`question\` 提问式、\`conversational\` 对话式、\`terse\` 简短式），问的是同一件事，用来观察 AI 的回答有多少取决于问法，而不是取决于你的品牌。
+
+目前模板只有英文和简体中文。面向其他语言市场时，翻译模板文字并保留槽位名即可，欢迎贡献。
+
+## 槽位说明
+
+${renderSlotTable('zh-CN')}
+
+- \`discovery\` 和 \`shortlist\` 模板是**无品牌**的，不会使用 \`{brand}\`、\`{product}\`、\`{competitors}\`。
+- \`comparison\` 和 \`verification\` 模板是**含品牌**的，\`{brand}\` 恰好出现一次。
+- 列表要短。真实买家只会说两三条要求，不会一口气列十条。
+
+## 参考提问
+
+${scenarios} 组手写场景（${totalPrompts} 条提问）展示了各行业里真正会改变推荐结果的要求长什么样：预算上限、地区电压与插头制式、入户门或台面尺寸、UL/CE/IATF 16949/药监局备案/SOC 2 等认证、最小起订量、部署方式。写自己的 \`constraints\` 和 \`facts\` 时可以把它们当作对照清单。每条都指向一个具体品类，因此不适合拿来给品类之外的品牌打分。
 
 ${indSummary}
 
-### 四类买家意图与占位符隔离规则
-
-每个行业的每类意图**至少包含 3 组双语场景**（当前各行业的组数见上方列表）：
+每个行业的每类意图**至少包含 3 组双语场景**：
 
 - **\`discovery\`**（无品牌，禁止出现 \`{brand}\`）：带明确约束的开放式品类发现。
 - **\`shortlist\`**（无品牌，禁止出现 \`{brand}\`）：显式要求给出前三推荐清单的初筛提问。
 - **\`comparison\`**（含品牌，中英文各自精确包含 1 次 \`{brand}\`）：与同品类主流竞品的关键维度对标。
 - **\`verification\`**（含品牌，中英文各自精确包含 1 次 \`{brand}\`）：核验现行售价、规格参数、安全认证与主体归属，专抓 AI 事实幻觉。
 
-> **重要原则**：无品牌题池（\`discovery\` / \`shortlist\`）与含品牌题池（\`comparison\` / \`verification\`）**必须分开统计**，避免因提问自带品牌名虚高提及率。
-
-## 精选提问示例
-
 ${renderSampleTableZh(prompts)}
-
-完整 ${totalPrompts} 条双语题库请直接查看 [\`data/prompts.csv\`](./data/prompts.csv) 或 [\`data/prompts.jsonl\`](./data/prompts.jsonl)。
 
 ## 可复现五维打分与抗波动协议
 
@@ -247,7 +354,9 @@ ${renderSampleTableZh(prompts)}
 4. **描述准确率（Description Accuracy）**：\`核验正确的原子陈述数 / 可核验陈述总数\`（一条陈述 = 一个主体、一个属性、一个取值；无任何可核验陈述记 \`NA\`）。证据表未覆盖的属性所对应的陈述单独计入 \`unverifiable_claims\`，不进入该比值。
 5. **来源覆盖（Source Coverage）**：\`附带的官方或第三方来源明确写出该陈述的条数 / 可核验陈述总数\`（无可核验陈述或该平台不展示来源时记 \`NA\`）。
 
-无品牌题都指向具体品类，因此只在目标品牌实际参与竞争的品类题上打分，其余标记为 \`NOT_APPLICABLE\`。协议同时规定了分组或表格式回答中推荐顺位的计法、重复采样的聚合方式，以及何时给出 Wilson 区间。
+> **重要原则**：无品牌题池（\`discovery\` / \`shortlist\`）与含品牌题池（\`comparison\` / \`verification\`）**必须分开统计**，避免因提问自带品牌名虚高提及率。
+
+由模板生成的提问全部适用于档案里的品牌。如果直接拿参考提问来打分，品类之外的题请标记为 \`NOT_APPLICABLE\`。协议同时规定了分组或表格式回答中推荐顺位的计法、重复采样的聚合方式，以及何时给出 Wilson 区间。
 
 ## 离线校验与零漂移 CI
 
@@ -255,11 +364,11 @@ ${renderSampleTableZh(prompts)}
 npm test
 \`\`\`
 
-自动执行 \`node scripts/validate.mjs\`（校验精确 5 键 Schema、每个行业 × 意图格至少 3 组场景、ISO 3166-1 alpha-2 市场码、\`{brand}\` 占位符规则，并在内存中两次渲染确认幂等性与 5 份衍生文件的零字节漂移）以及 \`node:test\` 单元测试。
+执行 \`node scripts/validate.mjs\` 与 \`node:test\` 单元测试，校验内容包括：参考提问（精确 5 键 Schema、每个行业 × 意图格至少 3 组场景、ISO 3166-1 alpha-2 市场码、占位符数量）、模板（每类意图允许和必需的槽位、中英文使用相同槽位、每类意图三种问法齐全）、示例档案，以及两次渲染的幂等性和全部衍生文件的零字节漂移。
 
 ## 维护团队与相关资源
 
-本项目由位于中国深圳的[深圳市方曦智能科技有限公司（方曦 FANGXI）](https://fangxi.tech/)维护。方曦的两条产品线是 **GoEO**（白帽 GEO 监测与优化）和 **Eupalo**（AI 市场仿真）；本题库与打分协议是 GoEO 基线诊断所用问题库方法的开源版本。
+本项目由位于中国深圳的[深圳市方曦智能科技有限公司（方曦 FANGXI）](https://fangxi.tech/)维护。方曦的两条产品线是 **GoEO**（白帽 GEO 监测与优化）和 **Eupalo**（AI 市场仿真）；本模板库与打分协议是 GoEO 基线诊断所用问题库方法的开源版本。
 
 - [geo-site-audit 开源体检工具](https://github.com/fangxi-tech/geo-site-audit) · [awesome-geo-papers 实证论文追踪库](https://github.com/fangxi-tech/awesome-geo-papers) · [方曦在线 AI 品牌诊断](https://fangxi.tech/diagnosis/)
 
@@ -269,23 +378,40 @@ npm test
 `;
 }
 
-export function renderAll(prompts) {
+/** Generated file path (relative to the repo root) -> content. The single list both the writer and the drift check use. */
+export function renderAll(prompts, templates, exampleProfile) {
+  const example = renderInstantiated(exampleProfile, templates);
+  if (example.errors.length) {
+    throw new Error(`examples/profile.example.json cannot be instantiated:\n- ${example.errors.join('\n- ')}`);
+  }
   return {
-    promptsCsv: renderPromptsCsv(prompts),
-    promptsJsonl: renderPromptsJsonl(prompts),
-    scoringSheetCsv: renderScoringSheetCsv(prompts),
-    readmeEn: renderReadmeEn(prompts),
-    readmeZh: renderReadmeZh(prompts),
+    'data/prompts.csv': renderPromptsCsv(prompts),
+    'data/prompts.jsonl': renderPromptsJsonl(prompts),
+    'data/templates.csv': renderTemplatesCsv(templates),
+    'rubrics/scoring-sheet.csv': renderScoringSheetCsv(prompts),
+    'examples/instantiated/prompts.csv': example.files['prompts.csv'],
+    'examples/instantiated/prompts.jsonl': example.files['prompts.jsonl'],
+    'examples/instantiated/scoring-sheet.csv': example.files['scoring-sheet.csv'],
+    'README.md': renderReadmeEn(prompts, templates, example),
+    'README.zh-CN.md': renderReadmeZh(prompts, templates, example),
+  };
+}
+
+export async function loadSources(rootDir = ROOT) {
+  const read = async rel => JSON.parse(await readFile(join(rootDir, rel), 'utf8'));
+  return {
+    prompts: await read('data/prompts.json'),
+    templates: await read('data/templates.json'),
+    exampleProfile: await read('examples/profile.example.json'),
   };
 }
 
 if (process.argv.includes('--write')) {
-  const prompts = JSON.parse(await readFile(join(ROOT, 'data', 'prompts.json'), 'utf8'));
-  const rendered = renderAll(prompts);
-  await writeFile(join(ROOT, 'data', 'prompts.csv'), rendered.promptsCsv, 'utf8');
-  await writeFile(join(ROOT, 'data', 'prompts.jsonl'), rendered.promptsJsonl, 'utf8');
-  await writeFile(join(ROOT, 'rubrics', 'scoring-sheet.csv'), rendered.scoringSheetCsv, 'utf8');
-  await writeFile(join(ROOT, 'README.md'), rendered.readmeEn, 'utf8');
-  await writeFile(join(ROOT, 'README.zh-CN.md'), rendered.readmeZh, 'utf8');
-  console.log(`Rendered 5 artifacts from ${prompts.length} paired scenarios (${prompts.length * 2} prompts).`);
+  const { prompts, templates, exampleProfile } = await loadSources();
+  const rendered = renderAll(prompts, templates, exampleProfile);
+  for (const [rel, content] of Object.entries(rendered)) {
+    await mkdir(dirname(join(ROOT, rel)), { recursive: true });
+    await writeFile(join(ROOT, rel), content, 'utf8');
+  }
+  console.log(`Rendered ${Object.keys(rendered).length} artifacts from ${prompts.length} reference scenarios and ${templates.length} templates.`);
 }

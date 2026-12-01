@@ -1,0 +1,67 @@
+{
+  "profile_id": "example-espresso-us",
+  "industry": "global-export",
+  "market": {
+    "code": "US",
+    "en": "the US",
+    "zh-CN": "美国"
+  },
+  "category": {
+    "en": "compact home espresso machines",
+    "zh-CN": "小型家用意式咖啡机"
+  },
+  "constraints": {
+    "en": [
+      "under $300",
+      "UL listed",
+      "fits on a 12-inch deep counter"
+    ],
+    "zh-CN": [
+      "300 美元以内",
+      "通过 UL 认证",
+      "能放进 12 英寸深的台面"
+    ]
+  },
+  "brand": {
+    "en": "Example Appliances",
+    "zh-CN": "Example Appliances"
+  },
+  "product": {
+    "en": "Model X1",
+    "zh-CN": "Model X1"
+  },
+  "competitors": {
+    "en": [
+      "Brand A",
+      "Brand B"
+    ],
+    "zh-CN": [
+      "品牌 A",
+      "品牌 B"
+    ]
+  },
+  "dimensions": {
+    "en": [
+      "safety certifications",
+      "replacement-part availability",
+      "return shipping cost"
+    ],
+    "zh-CN": [
+      "安全认证",
+      "替换配件供应",
+      "退换货运费"
+    ]
+  },
+  "facts": {
+    "en": [
+      "voltage and plug type of the US edition",
+      "current official US retail price",
+      "whether the UL listing is active"
+    ],
+    "zh-CN": [
+      "美版的电压与插头类型",
+      "当前美国官方零售价",
+      "UL 认证是否有效"
+    ]
+  }
+}

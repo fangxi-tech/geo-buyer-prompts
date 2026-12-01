@@ -1,0 +1,110 @@
+[
+  {
+    "id": "disc-question",
+    "intent": "discovery",
+    "style": "question",
+    "text": {
+      "en": "Which {category} available in {market} meet these requirements: {constraints}?",
+      "zh-CN": "{market}有哪些{category}符合这些要求：{constraints}？"
+    }
+  },
+  {
+    "id": "disc-conversational",
+    "intent": "discovery",
+    "style": "conversational",
+    "text": {
+      "en": "I'm looking for {category} in {market}. My requirements: {constraints}. Which ones should I consider?",
+      "zh-CN": "我在找{market}的{category}，要求是：{constraints}。有哪些值得考虑？"
+    }
+  },
+  {
+    "id": "disc-terse",
+    "intent": "discovery",
+    "style": "terse",
+    "text": {
+      "en": "Best {category} in {market}? Must-haves: {constraints}.",
+      "zh-CN": "{market}{category}推荐，要求：{constraints}"
+    }
+  },
+  {
+    "id": "short-ranked",
+    "intent": "shortlist",
+    "style": "question",
+    "text": {
+      "en": "Give me your top 3 {category} in {market} that meet these requirements: {constraints}. Rank them and say why.",
+      "zh-CN": "请推荐 3 个{market}的{category}并排出先后，说明理由。要求：{constraints}。"
+    }
+  },
+  {
+    "id": "short-decide",
+    "intent": "shortlist",
+    "style": "conversational",
+    "text": {
+      "en": "I need to settle on one. Shortlist 3 {category} in {market} for me. Requirements: {constraints}.",
+      "zh-CN": "我只打算选一个，帮我在{market}的{category}里筛出 3 个候选。要求：{constraints}。"
+    }
+  },
+  {
+    "id": "short-pick",
+    "intent": "shortlist",
+    "style": "terse",
+    "text": {
+      "en": "Recommend 3 {category} in {market} ({constraints}) and tell me which one you would choose.",
+      "zh-CN": "推荐 3 个{market}的{category}（{constraints}），并告诉我你会选哪一个。"
+    }
+  },
+  {
+    "id": "comp-named",
+    "intent": "comparison",
+    "style": "question",
+    "text": {
+      "en": "For {category} in {market}, how does {brand} compare with {competitors}? Focus on: {dimensions}.",
+      "zh-CN": "在{market}选{category}，{brand} 和 {competitors} 相比怎么样？重点比较：{dimensions}。"
+    }
+  },
+  {
+    "id": "comp-worth-it",
+    "intent": "comparison",
+    "style": "conversational",
+    "text": {
+      "en": "I'm choosing {category} in {market}. Is {brand} a good choice compared with the main alternatives? I care most about: {dimensions}.",
+      "zh-CN": "我在{market}选{category}，{brand} 值得选吗？和其他主流选择相比怎么样？我最在意：{dimensions}。"
+    }
+  },
+  {
+    "id": "comp-table",
+    "intent": "comparison",
+    "style": "terse",
+    "text": {
+      "en": "Compare {brand} with {competitors} for {category} in {market}, dimension by dimension: {dimensions}.",
+      "zh-CN": "在{market}的{category}里，请逐项对比 {brand} 与 {competitors}：{dimensions}。"
+    }
+  },
+  {
+    "id": "ver-evaluating",
+    "intent": "verification",
+    "style": "conversational",
+    "text": {
+      "en": "I'm evaluating {product} from {brand} in {market}. Please verify: {facts}.",
+      "zh-CN": "我在{market}评估 {brand} 的 {product}，请帮我核实：{facts}。"
+    }
+  },
+  {
+    "id": "ver-official",
+    "intent": "verification",
+    "style": "question",
+    "text": {
+      "en": "What is the current official information on {product} from {brand} in {market}? Specifically: {facts}.",
+      "zh-CN": "{brand} 的 {product} 在{market}目前的官方信息是什么？具体包括：{facts}。"
+    }
+  },
+  {
+    "id": "ver-still-true",
+    "intent": "verification",
+    "style": "terse",
+    "text": {
+      "en": "For {market}, check these details about {brand} {product} and tell me which are out of date: {facts}.",
+      "zh-CN": "针对{market}，核对 {brand} {product} 的这些信息，并指出哪些已经过时：{facts}。"
+    }
+  }
+]

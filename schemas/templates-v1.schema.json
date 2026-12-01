@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fangxi-tech/geo-buyer-prompts/schemas/templates-v1.schema.json",
+  "title": "geo-buyer-prompts templates v1",
+  "description": "Brand-independent prompt templates. Slot rules per intent are enforced by scripts/validate.mjs.",
+  "type": "array",
+  "minItems": 12,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "intent",
+      "style",
+      "text"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "intent": {
+        "type": "string",
+        "enum": [
+          "discovery",
+          "shortlist",
+          "comparison",
+          "verification"
+        ]
+      },
+      "style": {
+        "type": "string",
+        "enum": [
+          "question",
+          "conversational",
+          "terse"
+        ]
+      },
+      "text": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "en",
+          "zh-CN"
+        ],
+        "properties": {
+          "en": {
+            "type": "string",
+            "minLength": 8
+          },
+          "zh-CN": {
+            "type": "string",
+            "minLength": 8
+          }
+        }
+      }
+    }
+  }
+}
