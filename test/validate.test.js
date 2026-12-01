@@ -77,10 +77,11 @@ test('coverage is a per-cell minimum: adding scenarios passes, dropping a cell b
   assert.deepEqual(validatePrompts([...prompts, unbrandedSample]), []);
   assert.deepEqual(validatePrompts([...prompts, unbrandedSample, brandedSample]), []);
 
-  // Removing one scenario from a cell that sits exactly at the floor is rejected.
-  const cell = prompts.filter(p => p.industry === 'beauty' && p.intent === 'shortlist');
-  assert.equal(cell.length, MIN_SCENARIOS_PER_CELL);
-  const thinned = prompts.filter(p => p.id !== cell[0].id);
+  // Thinning a cell to one below the floor is rejected, however many scenarios it holds today.
+  const inCell = p => p.industry === 'beauty' && p.intent === 'shortlist';
+  const kept = new Set(prompts.filter(inCell).slice(0, MIN_SCENARIOS_PER_CELL - 1).map(p => p.id));
+  const thinned = prompts.filter(p => !inCell(p) || kept.has(p.id));
+  assert.equal(thinned.filter(inCell).length, MIN_SCENARIOS_PER_CELL - 1);
   const errors = validatePrompts(thinned);
   assert.ok(errors.some(e => e.includes('coverage check failed') && e.includes('beauty:shortlist')));
 });
