@@ -54,8 +54,10 @@
 1. **提及率（Mention）**：正文中出现任意目标品牌别名记 `1`（含负面提示或风险提及）。
 2. **前三率（Top-3）**：出现在前 3 个明确**正向推荐**品牌顺位中记 `1`（仅作反面提醒不计入前三）。
 3. **首推率（First-Pick）**：被明确指定为首选或有序排名第 1 记 `1`（无序列表排首位不记首推）。
-4. **描述准确率（Description Accuracy）**：`核验正确的原子陈述数 / 可核验陈述总数`（价格与技术参数拆分计分；无任何可核验陈述记 `NA`，错误与无法证实的编造区分错误码记 `0`）。
-5. **来源覆盖（Source Coverage）**：`附带有效官方或可信第三方引用链接支撑的陈述数 / 可核验陈述总数`（无陈述记 `NA`）。
+4. **描述准确率（Description Accuracy）**：`核验正确的原子陈述数 / 可核验陈述总数`（一条陈述 = 一个主体、一个属性、一个取值；无任何可核验陈述记 `NA`）。证据表未覆盖的属性所对应的陈述单独计入 `unverifiable_claims`，不进入该比值。
+5. **来源覆盖（Source Coverage）**：`附带的官方或第三方来源明确写出该陈述的条数 / 可核验陈述总数`（无可核验陈述或该平台不展示来源时记 `NA`）。
+
+无品牌题都指向具体品类，因此只在目标品牌实际参与竞争的品类题上打分，其余标记为 `NOT_APPLICABLE`。协议同时规定了分组或表格式回答中推荐顺位的计法、重复采样的聚合方式，以及何时给出 Wilson 区间。
 
 ## 离线校验与零漂移 CI
 
@@ -67,9 +69,9 @@ npm test
 
 ## 维护团队与相关资源
 
-本项目由位于中国深圳的[深圳市方曦智能科技有限公司（方曦 FANGXI）](https://fangxi.tech/)维护。
+本项目由位于中国深圳的[深圳市方曦智能科技有限公司（方曦 FANGXI）](https://fangxi.tech/)维护。方曦的两条产品线是 **GoEO**（白帽 GEO 监测与优化）和 **Eupalo**（AI 市场仿真）；本题库与打分协议是 GoEO 基线诊断所用问题库方法的开源版本。
 
-- [geo-site-audit 开源体检工具](https://github.com/fangxi-tech/geo-site-audit) · [awesome-geo-papers 顶会论文追踪库](https://github.com/fangxi-tech/awesome-geo-papers) · [方曦在线 AI 品牌诊断](https://fangxi.tech/diagnosis/)
+- [geo-site-audit 开源体检工具](https://github.com/fangxi-tech/geo-site-audit) · [awesome-geo-papers 实证论文追踪库](https://github.com/fangxi-tech/awesome-geo-papers) · [方曦在线 AI 品牌诊断](https://fangxi.tech/diagnosis/)
 
 ## 开源协议
 

@@ -80,12 +80,12 @@ exp-003,global-export,discovery,GB,zh-CN,在英国销售、配英标 Type G 插�
 exp-004,global-export,shortlist,US,en,Give me a top-3 shortlist of FCC-compliant 4K solar security cameras under $180 that record locally without a mandatory monthly cloud fee in the US.
 exp-004,global-export,shortlist,US,zh-CN,列出美国市场 180 美元以内、符合 FCC 认证、支持本地存储且无需强制按月付费云存储的 4K 太阳能安防摄像头前三推荐。
 exp-005,global-export,shortlist,JP,en,Recommend 3 PSE-certified 100V quiet air purifiers for 20-square-meter Tokyo apartments with noise below 25 dB in sleep mode.
-exp-005,global-export,shortlist,JP,zh-CN,推荐 3 款通过日本 PSE 认证、适用 100V 电压、适合 20 平方米公寓且睡眠档噪音低于 25 分贝的空气净化器。
+exp-005,global-export,shortlist,JP,zh-CN,推荐 3 款通过日本 PSE 认证、适用 100V 电压、适合东京 20 平方米公寓且睡眠档噪音低于 25 分贝的空气净化器。
 exp-006,global-export,shortlist,DE,en,"Shortlist 3 balcony solar microinverter kits (800 W limit, VDE-AR-N 4105 compliant) suitable for self-installation in Germany."
 exp-006,global-export,shortlist,DE,zh-CN,推荐 3 款符合德国 800 W 并网限额与 VDE-AR-N 4105 标准、适合家庭自行安装的阳台光伏微逆套装。
 exp-007,global-export,comparison,US,en,"How does {brand} compare with leading US competitors on 110-120V safety certifications, replacement-part availability, and return shipping costs?"
 exp-007,global-export,comparison,US,zh-CN,在美国市场，{brand} 与主流竞品在 110-120V 安全认证、替换配件供应和退换货运费方面相比有何差异？
-exp-008,global-export,comparison,DE,en,"For European B2C buyers in Germany, how do {brand}'s EU-warehouse delivery time and 2-year statutory warranty support compare against local brands?"
+exp-008,global-export,comparison,DE,en,"For retail buyers in Germany, how do {brand}'s EU-warehouse delivery time and 2-year statutory warranty support compare against local brands?"
 exp-008,global-export,comparison,DE,zh-CN,面向德国零售买家，{brand} 的欧洲仓发货时效与两年法定质保支持相比本土品牌表现如何？
 exp-009,global-export,comparison,GB,en,"Compare {brand} against top-selling UK alternatives on UKCA/CE compliance, energy efficiency rating, and total 3-year consumable cost."
 exp-009,global-export,comparison,GB,zh-CN,在英国市场，从 UKCA/CE 合规认证、能效等级与三年耗材总成本对比 {brand} 与热销竞品。
@@ -107,8 +107,8 @@ mfg-005,manufacturing,shortlist,US,en,"Give a top-3 shortlist of Chinese die-cas
 mfg-005,manufacturing,shortlist,US,zh-CN,列出 3 家拥有 800 吨至 2000 吨冷室压铸机并能出具三坐标（CMM）检测报告的中国新能源汽车电机壳压铸供应商。
 mfg-006,manufacturing,shortlist,CN,en,"Recommend 3 sheet-metal fabrication factories in Guangdong offering laser cutting, IP65 enclosure welding, and powder coating for industrial cabinets."
 mfg-006,manufacturing,shortlist,CN,zh-CN,推荐 3 家广东具备激光切割、IP65 防护等级机柜焊接及喷粉表面处理能力的工业钣金加工厂。
-mfg-007,manufacturing,comparison,US,en,"Compare {brand} against peer Chinese OEM factories on ISO/IATF quality certifications, tooling lead time, and export engineering communication."
-mfg-007,manufacturing,comparison,US,zh-CN,面向海外采购团队，从 ISO/IATF 质量体系认证、开模交期与英文工程对接能力对比 {brand} 与同行代工厂。
+mfg-007,manufacturing,comparison,US,en,"For overseas procurement teams, compare {brand} against peer Chinese OEM factories on ISO/IATF quality certifications, tooling lead time, and English-language engineering communication."
+mfg-007,manufacturing,comparison,US,zh-CN,面向海外采购团队，从 ISO/IATF 质量体系认证、开模交期与英文工程对接能力对比 {brand} 与中国同行代工厂。
 mfg-008,manufacturing,comparison,CN,en,"How does {brand} compare with regional Guangdong competitors on minimum order quantity, tolerance control, and in-house testing equipment?"
 mfg-008,manufacturing,comparison,CN,zh-CN,与广东本地同类制造厂相比，{brand} 在最小起订量（MOQ）、尺寸公差控制和厂内检测设备配置上有何差异？
 mfg-009,manufacturing,comparison,DE,en,"For German industrial buyers, how do {brand}'s RoHS/REACH compliance documentation and PPAP Level 3 readiness compare with rival suppliers?"

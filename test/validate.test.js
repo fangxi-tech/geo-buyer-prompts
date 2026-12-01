@@ -85,3 +85,23 @@ test('coverage is a per-cell minimum: adding scenarios passes, dropping a cell b
   const errors = validatePrompts(thinned);
   assert.ok(errors.some(e => e.includes('coverage check failed') && e.includes('beauty:shortlist')));
 });
+
+test('scoring sheet carries every column the protocol tells raters to record', async () => {
+  const sheet = await readFile(join(ROOT, 'rubrics', 'scoring-sheet.csv'), 'utf8');
+  const protocol = await readFile(join(ROOT, 'rubrics', 'scoring-protocol.md'), 'utf8');
+  const [headerLine, ...rows] = sheet.trim().split('\n');
+  const header = headerLine.split(',');
+
+  for (const column of [
+    'run_date', 'engine', 'surface', 'model_version', 'locale', 'search_mode', 'repeat_1_to_3',
+    'mention_0_1', 'mention_sentiment', 'first_position', 'top3_0_1', 'first_pick_0_1',
+    'verified_claims', 'checkable_claims', 'cited_claims', 'unverifiable_claims',
+    'cited_urls', 'status_or_error',
+  ]) {
+    assert.ok(header.includes(column), `sheet is missing ${column}`);
+    assert.ok(protocol.includes(`\`${column}\``), `protocol never mentions ${column}`);
+  }
+  assert.equal(new Set(header).size, header.length);
+  // Template rows contain no quoted cells, so a plain split is a faithful cell count.
+  for (const row of rows) assert.equal(row.split(',').length, header.length);
+});
