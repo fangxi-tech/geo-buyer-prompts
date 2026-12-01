@@ -85,3 +85,26 @@ test('coverage is a per-cell minimum: adding scenarios passes, dropping a cell b
   const errors = validatePrompts(thinned);
   assert.ok(errors.some(e => e.includes('coverage check failed') && e.includes('beauty:shortlist')));
 });
+
+test('scoring sheet header and the protocol column table are identical, in order', async () => {
+  const sheet = await readFile(join(ROOT, 'rubrics', 'scoring-sheet.csv'), 'utf8');
+  const protocol = await readFile(join(ROOT, 'rubrics', 'scoring-protocol.md'), 'utf8');
+  const [headerLine, ...rows] = sheet.trim().split('\n');
+  const header = headerLine.split(',');
+
+  // The protocol declares the complete column set in its "Scoring Sheet Columns" table.
+  const section = protocol.split('## 5. Scoring Sheet Columns')[1].split('\n## ')[0];
+  const documented = [...section.matchAll(/^\| `([a-z0-9_]+)` \|/gm)].map(m => m[1]);
+  assert.ok(documented.length > 0);
+  // Both directions at once: a column added to only one side fails here.
+  assert.deepEqual(documented, header);
+  assert.equal(new Set(header).size, header.length);
+
+  // Template rows contain no quoted cells, so a plain split is a faithful cell count.
+  for (const row of rows) assert.equal(row.split(',').length, header.length);
+
+  // Every status and reason code the protocol defines is spelled the same way throughout.
+  for (const code of ['TRANSPORT_ERROR', 'REFUSAL', 'NOT_APPLICABLE', 'WRONG_SPEC', 'OUTDATED_PRICE', 'BRAND_CONFUSION']) {
+    assert.ok(section.includes(code), `column table never mentions ${code}`);
+  }
+});

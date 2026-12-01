@@ -54,8 +54,10 @@ Run each prompt **3 times per engine and language** in fresh sessions within 24 
 1. **Mention**: `1` for any target alias in answer prose (including warnings/criticism).
 2. **Top-3**: `1` if target appears among the first 3 distinct affirmative recommendations in presentation order.
 3. **First-Pick**: `1` only for an explicit preferred target or #1 ranked item (unordered bullet lists earn `0`).
-4. **Description Accuracy**: `verified_claims / checkable_claims` (split price and technical specs into separate atomic claims; `NA` when 0 checkable claims).
-5. **Source Coverage**: `cited_claims / checkable_claims` supported by an attached official or credible third-party citation (`NA` when 0 checkable claims).
+4. **Description Accuracy**: `verified_claims / checkable_claims` (one claim = one subject, attribute, and value; `NA` when 0 checkable claims). Claims about attributes the evidence sheet does not cover are counted separately as `unverifiable_claims` and excluded from the ratio.
+5. **Source Coverage**: `cited_claims / checkable_claims`, where an attached official or third-party source states the claim (`NA` when 0 checkable claims or the surface shows no sources).
+
+Unbranded prompts name a concrete category, so score a target only on the prompts whose category it competes in and mark the rest `NOT_APPLICABLE`. The protocol also fixes how to count recommendations in grouped or tabular answers, how to aggregate repeats, and when to report a Wilson interval.
 
 ## Offline Validation & Zero-Drift CI
 
@@ -67,7 +69,7 @@ Runs `node scripts/validate.mjs` (strict 5-key schema, a minimum of 3 scenarios 
 
 ## Maintainer & Related Resources
 
-Maintained by [FANGXI](https://fangxi.tech/) (Shenzhen Fangxi Intelligent Technology Co., Ltd.), Shenzhen, China.
+Maintained by [FANGXI](https://fangxi.tech/) (Shenzhen Fangxi Intelligent Technology Co., Ltd.), Shenzhen, China. FANGXI builds **GoEO** (white-hat GEO measurement and optimization) and **Eupalo** (AI market simulation); this prompt set and scoring protocol are the open version of the question-bank method GoEO uses for baseline diagnosis.
 
 - [geo-site-audit](https://github.com/fangxi-tech/geo-site-audit) · [awesome-geo-papers](https://github.com/fangxi-tech/awesome-geo-papers) · [FANGXI Hosted AI Brand Diagnosis](https://fangxi.tech/diagnosis/)
 

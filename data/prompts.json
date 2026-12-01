@@ -46,7 +46,7 @@
     "market": "JP",
     "text": {
       "en": "Recommend 3 PSE-certified 100V quiet air purifiers for 20-square-meter Tokyo apartments with noise below 25 dB in sleep mode.",
-      "zh-CN": "推荐 3 款通过日本 PSE 认证、适用 100V 电压、适合 20 平方米公寓且睡眠档噪音低于 25 分贝的空气净化器。"
+      "zh-CN": "推荐 3 款通过日本 PSE 认证、适用 100V 电压、适合东京 20 平方米公寓且睡眠档噪音低于 25 分贝的空气净化器。"
     }
   },
   {
@@ -75,7 +75,7 @@
     "intent": "comparison",
     "market": "DE",
     "text": {
-      "en": "For European B2C buyers in Germany, how do {brand}'s EU-warehouse delivery time and 2-year statutory warranty support compare against local brands?",
+      "en": "For retail buyers in Germany, how do {brand}'s EU-warehouse delivery time and 2-year statutory warranty support compare against local brands?",
       "zh-CN": "面向德国零售买家，{brand} 的欧洲仓发货时效与两年法定质保支持相比本土品牌表现如何？"
     }
   },
@@ -425,8 +425,8 @@
     "intent": "comparison",
     "market": "US",
     "text": {
-      "en": "Compare {brand} against peer Chinese OEM factories on ISO/IATF quality certifications, tooling lead time, and export engineering communication.",
-      "zh-CN": "面向海外采购团队，从 ISO/IATF 质量体系认证、开模交期与英文工程对接能力对比 {brand} 与同行代工厂。"
+      "en": "For overseas procurement teams, compare {brand} against peer Chinese OEM factories on ISO/IATF quality certifications, tooling lead time, and English-language engineering communication.",
+      "zh-CN": "面向海外采购团队，从 ISO/IATF 质量体系认证、开模交期与英文工程对接能力对比 {brand} 与中国同行代工厂。"
     }
   },
   {
