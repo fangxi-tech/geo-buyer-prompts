@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validatePrompts, checkByteDriftAndIdempotency } from '../scripts/validate.mjs';
+import { validatePrompts, checkByteDriftAndIdempotency, MIN_SCENARIOS_PER_CELL } from '../scripts/validate.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -29,9 +29,9 @@ const brandedSample = {
   },
 };
 
-test('repository data/prompts.json passes strict schema, balance, idempotency, and zero byte drift', async () => {
+test('repository data/prompts.json passes strict schema, minimum coverage, idempotency, and zero byte drift', async () => {
   const prompts = JSON.parse(await readFile(join(ROOT, 'data', 'prompts.json'), 'utf8'));
-  assert.equal(prompts.length, 60);
+  assert.ok(prompts.length >= 60);
   assert.deepEqual(validatePrompts(prompts), []);
   assert.deepEqual(await checkByteDriftAndIdempotency(ROOT), []);
 });
@@ -68,4 +68,20 @@ test('rejects invalid ISO market code, extra keys, and duplicate IDs', () => {
     id: unbrandedSample.id,
   };
   assert.ok(validatePrompts([unbrandedSample, dupId], { enforceBalance: false }).some(e => e.includes('duplicate id')));
+});
+
+test('coverage is a per-cell minimum: adding scenarios passes, dropping a cell below the floor fails', async () => {
+  const prompts = JSON.parse(await readFile(join(ROOT, 'data', 'prompts.json'), 'utf8'));
+
+  // A contributor adds one extra scenario to a single cell: still valid.
+  assert.deepEqual(validatePrompts([...prompts, unbrandedSample]), []);
+  assert.deepEqual(validatePrompts([...prompts, unbrandedSample, brandedSample]), []);
+
+  // Thinning a cell to one below the floor is rejected, however many scenarios it holds today.
+  const inCell = p => p.industry === 'beauty' && p.intent === 'shortlist';
+  const kept = new Set(prompts.filter(inCell).slice(0, MIN_SCENARIOS_PER_CELL - 1).map(p => p.id));
+  const thinned = prompts.filter(p => !inCell(p) || kept.has(p.id));
+  assert.equal(thinned.filter(inCell).length, MIN_SCENARIOS_PER_CELL - 1);
+  const errors = validatePrompts(thinned);
+  assert.ok(errors.some(e => e.includes('coverage check failed') && e.includes('beauty:shortlist')));
 });

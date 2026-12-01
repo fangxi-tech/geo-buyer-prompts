@@ -1,7 +1,7 @@
-// Offline strict schema, placeholder hygiene, balance, idempotency, and byte-drift validator.
+// Offline strict schema, placeholder hygiene, minimum coverage, idempotency, and byte-drift validator.
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { renderAll } from './render.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -13,6 +13,7 @@ const BRANDED_INTENTS = new Set(['comparison', 'verification']);
 const ID_RE = /^[a-z][a-z0-9]{2}-\d{3}$/;
 const ISO_ALPHA2_RE = /^[A-Z]{2}$/;
 const PLACEHOLDER_RE = /\{[^}]+\}/g;
+export const MIN_SCENARIOS_PER_CELL = 3;
 
 export function validatePrompts(prompts, { enforceBalance = true } = {}) {
   const errors = [];
@@ -23,7 +24,6 @@ export function validatePrompts(prompts, { enforceBalance = true } = {}) {
   const seenIds = new Set();
   const seenEn = new Set();
   const seenZh = new Set();
-  const countsByIndustry = new Map();
   const countsByIndustryIntent = new Map();
 
   prompts.forEach((p, idx) => {
@@ -49,8 +49,6 @@ export function validatePrompts(prompts, { enforceBalance = true } = {}) {
 
     if (!VALID_INDUSTRIES.has(p.industry)) {
       errors.push(`${label}: invalid industry "${p.industry}"`);
-    } else {
-      countsByIndustry.set(p.industry, (countsByIndustry.get(p.industry) || 0) + 1);
     }
 
     if (!VALID_INTENTS.has(p.intent)) {
@@ -107,15 +105,14 @@ export function validatePrompts(prompts, { enforceBalance = true } = {}) {
     }
   });
 
+  // Coverage floor, not an exact quota: contributors may add scenarios to any cell, but no
+  // industry x intent cell may drop below the minimum needed for a per-cell readout.
   if (enforceBalance) {
     for (const ind of VALID_INDUSTRIES) {
-      if ((countsByIndustry.get(ind) || 0) !== 12) {
-        errors.push(`industry balance check failed: "${ind}" has ${countsByIndustry.get(ind) || 0} scenarios (expected 12)`);
-      }
       for (const intent of VALID_INTENTS) {
         const c = countsByIndustryIntent.get(`${ind}:${intent}`) || 0;
-        if (c !== 3) {
-          errors.push(`intent balance check failed: "${ind}:${intent}" has ${c} scenarios (expected 3)`);
+        if (c < MIN_SCENARIOS_PER_CELL) {
+          errors.push(`coverage check failed: "${ind}:${intent}" has ${c} scenarios (minimum ${MIN_SCENARIOS_PER_CELL})`);
         }
       }
     }
@@ -161,7 +158,9 @@ export async function checkByteDriftAndIdempotency(rootDir = ROOT) {
   return drift;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Compare as file URLs: a raw `file://${argv[1]}` never matches when the path contains spaces or
+// non-ASCII characters, which silently skipped this entry point.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const prompts = JSON.parse(await readFile(join(ROOT, 'data', 'prompts.json'), 'utf8'));
   const schemaErrors = validatePrompts(prompts);
   const driftErrors = schemaErrors.length ? [] : await checkByteDriftAndIdempotency(ROOT);

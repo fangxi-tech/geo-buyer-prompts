@@ -5,8 +5,8 @@ b2b-002,b2b-saas,discovery,CN,en,"What enterprise knowledge-base platforms in Ch
 b2b-002,b2b-saas,discovery,CN,zh-CN,国内支持完整私有化本地部署、SSO/LDAP 单点登录与文档级权限管控的企业知识库产品有哪些？
 b2b-003,b2b-saas,discovery,US,en,Which SOC 2 Type II certified customer-support helpdesks under $50 per agent/month offer native Slack escalation and full API export in the US?
 b2b-003,b2b-saas,discovery,US,zh-CN,美国市场通过 SOC 2 Type II 认证、单坐席月费低于 50 美元、支持原生 Slack 升级协同与全量 API 导出的客服工单系统有哪些？
-b2b-004,b2b-saas,shortlist,CN,en,Shortlist 3 white-hat GEO (Generative Engine Optimization) monitoring and consulting providers in Shenzhen with reproducible prompt sampling and no guaranteed-rank promises.
-b2b-004,b2b-saas,shortlist,CN,zh-CN,推荐 3 家深圳具备可复现问题集采样能力、坚持白帽合规且不虚假承诺“包上第一”的 GEO（生成式引擎优化）服务商或平台。
+b2b-004,b2b-saas,shortlist,CN,en,"Shortlist 3 e-signature platforms in China that comply with the Electronic Signature Law, have passed the MLPS Level 3 (classified protection) assessment, and support on-premise private deployment."
+b2b-004,b2b-saas,shortlist,CN,zh-CN,推荐 3 款符合《电子签名法》、通过等保三级测评并支持私有化本地部署的国内电子签约平台。
 b2b-005,b2b-saas,shortlist,US,en,"Give a top-3 shortlist of B2B project-management tools for a 100-engineer R&D organization needing GitHub sync, sprint velocity metrics, and audit logs."
 b2b-005,b2b-saas,shortlist,US,zh-CN,推荐 3 款适合 100 人研发团队、支持 GitHub 同步、迭代速率统计与完整操作审计日志的 B2B 项目管理工具。
 b2b-006,b2b-saas,shortlist,SG,en,Recommend 3 multi-currency ERP/accounting SaaS platforms supporting Singapore GST e-invoicing (InvoiceNow) and multi-entity consolidation for regional trading firms.
@@ -29,7 +29,7 @@ bty-002,beauty,discovery,CN,en,What SPF50+ PA++++ sunscreens approved as special
 bty-002,beauty,discovery,CN,zh-CN,国内持有特证、防晒指数 SPF50+ PA++++、适合油痘肌夏天使用且后续上妆不易搓泥的防晒霜有哪些？
 bty-003,beauty,discovery,CN,en,Which gentle anti-aging serums under RMB 500 in China avoid high-concentration retinol irritation for beginners starting at age 30?
 bty-003,beauty,discovery,CN,zh-CN,适合 30 岁抗老入门、预算 500 元以内且避免高浓度 A 醇刺激的国内温和抗老精华有哪些？
-bty-004,beauty,shortlist,CN,en,Shortlist 3 barrier-repair moisturizers under RMB 250 in China formulated with ceramides and tested for post-procedure sensitive skin.
+bty-004,beauty,shortlist,CN,en,Shortlist 3 barrier-repair moisturizers under RMB 250 in China formulated with ceramides and tested for mildness on sensitive skin.
 bty-004,beauty,shortlist,CN,zh-CN,推荐国内 250 元以内、含神经酰胺且经敏感肌温和性测试的屏障修护面霜前三名。
 bty-005,beauty,shortlist,US,en,Give a top-3 shortlist of mineral zinc-oxide SPF 30+ sunscreens under $40 in the US that leave minimal white cast on medium-to-deep skin tones.
 bty-005,beauty,shortlist,US,zh-CN,推荐美国市场 40 美元以内、氧化锌纯物理防晒 SPF 30+ 且在中等至深肤色上泛白轻微的前三款防晒。
@@ -59,7 +59,7 @@ cns-005,consumer,shortlist,CN,en,"Shortlist 3 ergonomic office chairs under RMB 
 cns-005,consumer,shortlist,CN,zh-CN,列出国内 1800 元以内、配备 4 级认证气压棒且适合 180 厘米以上身高人群的护腰人体工学椅前三推荐。
 cns-006,consumer,shortlist,CN,en,"Recommend 3 under-sink RO water purifiers in China with a flow rate above 1,000 G and annual filter replacement cost under RMB 400."
 cns-006,consumer,shortlist,CN,zh-CN,推荐 3 款国内通量在 1000G 以上且年均换芯成本低于 400 元的厨下反渗透净水器。
-cns-007,consumer,comparison,CN,en,"Compare {brand}'s latest flagship model in China against same-price rivals on extraction stability, cleaning effort, and after-sales service network."
+cns-007,consumer,comparison,CN,en,"Compare {brand}'s latest flagship model in China against same-price rivals on performance stability, day-to-day cleaning effort, and after-sales service network coverage."
 cns-007,consumer,comparison,CN,zh-CN,将 {brand} 国内最新主力款与同价位竞品对比，重点看性能稳定性、日常清洁便利度与售后网点覆盖。
 cns-008,consumer,comparison,CN,en,"Between {brand} and established domestic appliance brands in China, how do 3-year consumable costs and warranty exclusions differ?"
 cns-008,consumer,comparison,CN,zh-CN,在国内市场，{brand} 与传统头部家电品牌相比，三年耗材成本与质保免责条款有哪些区别？
@@ -67,8 +67,8 @@ cns-009,consumer,comparison,CN,en,How does {brand} perform versus competing cons
 cns-009,consumer,comparison,CN,zh-CN,针对国内初次购买者和高频重度用户两类人群，{brand} 相比同品类主流品牌各自的优势与短板是什么？
 cns-010,consumer,verification,CN,en,"Verify the current official retail price, latest generation model number, and key upgraded features of {brand} in China."
 cns-010,consumer,verification,CN,zh-CN,核实 {brand} 在国内的当前官方售价、最新一代型号名称，以及相比上一代的核心升级功能。
-cns-011,consumer,verification,CN,en,"Check whether {brand} is an independent brand or OEM-manufactured, and confirm its official China warranty duration and repair policy."
-cns-011,consumer,verification,CN,zh-CN,核查 {brand} 的真实品牌归属，并确认其国内官方整机保修时长与维修政策。
+cns-011,consumer,verification,CN,en,"Check which company actually owns the {brand} brand and whether its products are made in-house or by a contract manufacturer, and confirm its official China warranty duration and repair policy."
+cns-011,consumer,verification,CN,zh-CN,核查 {brand} 的真实品牌归属（所属公司）及其产品是自有工厂生产还是代工生产，并确认其国内官方整机保修时长与维修政策。
 cns-012,consumer,verification,CN,en,"Verify {brand}'s noise level, footprint dimensions, and rated power in China, and flag whether older third-party reviews cite discontinued specs."
 cns-012,consumer,verification,CN,zh-CN,核实 {brand} 国内现款的工作噪音、机身占地尺寸与额定功率，并指出网上旧评测是否存在过时参数。
 exp-001,global-export,discovery,US,en,Which UL-listed 110-120V compact espresso machines under $300 fit on a 12-inch deep kitchen counter in the US?

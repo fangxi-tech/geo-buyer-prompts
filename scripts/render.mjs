@@ -66,7 +66,7 @@ export function renderScoringSheetCsv(prompts) {
   const sorted = sortPrompts(prompts);
   const header = [
     'prompt_id', 'industry', 'intent', 'market', 'lang', 'pool',
-    'engine', 'surface', 'model_version', 'run_date', 'repeat_1_to_3',
+    'engine', 'surface', 'model_version', 'locale', 'search_mode', 'run_date', 'repeat_1_to_3',
     'mention_0_1', 'top3_0_1', 'first_pick_0_1',
     'verified_claims', 'checkable_claims', 'cited_claims',
     'accuracy_reason_codes', 'cited_urls', 'status_or_error',
@@ -77,7 +77,7 @@ export function renderScoringSheetCsv(prompts) {
     for (const lang of ['en', 'zh-CN']) {
       rows.push([
         p.id, p.industry, p.intent, p.market, lang, pool,
-        '', '', '', '', '1',
+        '', '', '', '', '', '', '1',
         '', '', '',
         '', '', '',
         '', '', '',
@@ -148,7 +148,7 @@ ${indSummary}
 
 ### Four Intent Stages & Brand-Placeholder Hygiene
 
-Each industry contains **12 paired scenarios** (3 per intent):
+Every industry × intent cell holds **at least 3 paired scenarios** (current per-industry counts are listed above):
 
 - **\`discovery\`** (unbranded, 0 \`{brand}\` placeholders): Open category discovery under explicit constraints.
 - **\`shortlist\`** (unbranded, 0 \`{brand}\` placeholders): Explicit top-3 recommendation screening.
@@ -179,7 +179,7 @@ Run each prompt **3 times per engine and language** in fresh sessions within 24 
 npm test
 \`\`\`
 
-Runs \`node scripts/validate.mjs\` (strict 5-key schema, industry/intent balance, ISO 3166-1 alpha-2 market codes, placeholder count assertions, and double-render idempotency + zero byte drift across \`prompts.csv\`, \`prompts.jsonl\`, \`scoring-sheet.csv\`, \`README.md\`, and \`README.zh-CN.md\`) plus offline \`node:test\` unit tests.
+Runs \`node scripts/validate.mjs\` (strict 5-key schema, a minimum of 3 scenarios per industry × intent cell, ISO 3166-1 alpha-2 market codes, placeholder count assertions, and double-render idempotency + zero byte drift across \`prompts.csv\`, \`prompts.jsonl\`, \`scoring-sheet.csv\`, \`README.md\`, and \`README.zh-CN.md\`) plus offline \`node:test\` unit tests.
 
 ## Maintainer & Related Resources
 
@@ -220,7 +220,7 @@ ${indSummary}
 
 ### 四类买家意图与占位符隔离规则
 
-每个行业均包含 **12 组双语场景**（4 类意图各 3 组）：
+每个行业的每类意图**至少包含 3 组双语场景**（当前各行业的组数见上方列表）：
 
 - **\`discovery\`**（无品牌，禁止出现 \`{brand}\`）：带明确约束的开放式品类发现。
 - **\`shortlist\`**（无品牌，禁止出现 \`{brand}\`）：显式要求给出前三推荐清单的初筛提问。
@@ -251,7 +251,7 @@ ${renderSampleTableZh(prompts)}
 npm test
 \`\`\`
 
-自动执行 \`node scripts/validate.mjs\`（校验精确 5 键 Schema、行业与意图配额、ISO 3166-1 alpha-2 市场码、\`{brand}\` 占位符规则，并在内存中两次渲染确认幂等性与 5 份衍生文件的零字节漂移）以及 \`node:test\` 单元测试。
+自动执行 \`node scripts/validate.mjs\`（校验精确 5 键 Schema、每个行业 × 意图格至少 3 组场景、ISO 3166-1 alpha-2 市场码、\`{brand}\` 占位符规则，并在内存中两次渲染确认幂等性与 5 份衍生文件的零字节漂移）以及 \`node:test\` 单元测试。
 
 ## 维护团队与相关资源
 

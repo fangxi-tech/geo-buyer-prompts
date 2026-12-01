@@ -21,7 +21,7 @@ Every prompt encodes concrete, decision-changing buyer constraints (budget ceili
 
 ### Four Intent Stages & Brand-Placeholder Hygiene
 
-Each industry contains **12 paired scenarios** (3 per intent):
+Every industry × intent cell holds **at least 3 paired scenarios** (current per-industry counts are listed above):
 
 - **`discovery`** (unbranded, 0 `{brand}` placeholders): Open category discovery under explicit constraints.
 - **`shortlist`** (unbranded, 0 `{brand}` placeholders): Explicit top-3 recommendation screening.
@@ -63,7 +63,7 @@ Run each prompt **3 times per engine and language** in fresh sessions within 24 
 npm test
 ```
 
-Runs `node scripts/validate.mjs` (strict 5-key schema, industry/intent balance, ISO 3166-1 alpha-2 market codes, placeholder count assertions, and double-render idempotency + zero byte drift across `prompts.csv`, `prompts.jsonl`, `scoring-sheet.csv`, `README.md`, and `README.zh-CN.md`) plus offline `node:test` unit tests.
+Runs `node scripts/validate.mjs` (strict 5-key schema, a minimum of 3 scenarios per industry × intent cell, ISO 3166-1 alpha-2 market codes, placeholder count assertions, and double-render idempotency + zero byte drift across `prompts.csv`, `prompts.jsonl`, `scoring-sheet.csv`, `README.md`, and `README.zh-CN.md`) plus offline `node:test` unit tests.
 
 ## Maintainer & Related Resources
 
