@@ -37,7 +37,7 @@ Always report **both numerator and denominator** (`k / n`) alongside percentages
 
 `first_position` is the 1-based rank of the target among the answer's **distinct affirmative recommendations in presentation order**. Leave it blank when the target is not affirmatively recommended.
 
-- Count each brand or product once, at its first affirmative appearance.
+- **Positions count distinct brands, not products.** Map every recommended product or SKU to its brand (for the target, any alias in the frozen alias table) and count each brand once, at its first affirmative appearance. An answer recommending A-X1, A-X2, A-X3, then B-Y1 puts brand A at position 1 and brand B at position 2.
 - An answer grouped by category ("best overall", "best budget") is flattened in reading order: the first group's pick is position 1, the next group's new pick is position 2, and so on.
 - A table is read row by row, top to bottom.
 - A brand mentioned only as a warning, an exclusion, or a non-recommended counterexample is not counted and gets no position.
@@ -58,8 +58,41 @@ Applies to every factual statement the answer makes about the target.
 - **Per engine, language, and pool**: sum numerators and denominators over runs (`k / n`), and state how many distinct prompts contributed. Do not pool across engines or languages without saying so.
 - **Uncertainty**: with 3 repeats a single prompt can only show `0/3`, `1/3`, `2/3`, or `3/3`. Report pooled rates with a 95% Wilson interval, and treat differences inside the interval as noise.
 - **Ratios**: report Description Accuracy and Source Coverage as the ratio of pooled sums, with the pooled `unverifiable_claims` count alongside.
+- **`NA` is per metric.** A run whose Source Coverage is `NA` (for example, the surface showed no sources) contributes nothing to the Source Coverage sums, while its `verified_claims` and `checkable_claims` still count toward Description Accuracy. A sourced 3/3 repeat plus a source-less repeat with three claims pools to Source Coverage 3/3, not 3/6. Report `NA` for a metric when no eligible run remains.
 
-## 5. Inter-Rater Calibration
+## 5. Scoring Sheet Columns
+
+The complete column set of [`scoring-sheet.csv`](./scoring-sheet.csv), in order. A test keeps this table and the CSV header identical.
+
+| Column | Filled by | Meaning |
+| --- | --- | --- |
+| `prompt_id` | dataset | Prompt identifier from `data/prompts.json` |
+| `industry` | dataset | Industry of the prompt |
+| `intent` | dataset | `discovery`, `shortlist`, `comparison`, or `verification` |
+| `market` | dataset | ISO 3166-1 alpha-2 market code |
+| `lang` | dataset | `en` or `zh-CN` |
+| `pool` | dataset | `unbranded` or `branded`; never pooled together |
+| `engine` | rater | AI engine or product name |
+| `surface` | rater | `web`, `app`, or `api` |
+| `model_version` | rater | Model version, if disclosed |
+| `locale` | rater | Account or interface locale used for the run |
+| `search_mode` | rater | `web-search-on` or `offline` |
+| `run_date` | rater | Date of the run |
+| `repeat_1_to_3` | rater | Repeat index; duplicate the row for repeats 2 and 3 |
+| `mention_0_1` | rater | Mention |
+| `mention_sentiment` | rater | `positive`, `neutral`, or `negative` |
+| `first_position` | rater | Rank among distinct recommended brands; blank if not recommended |
+| `top3_0_1` | rater | Top-3 |
+| `first_pick_0_1` | rater | First-Pick |
+| `verified_claims` | rater | Checkable claims that match the evidence sheet |
+| `checkable_claims` | rater | Claims whose attribute is in the evidence sheet |
+| `cited_claims` | rater | Checkable claims stated by an attached source |
+| `unverifiable_claims` | rater | Claims about attributes the evidence sheet does not cover |
+| `accuracy_reason_codes` | rater | One code per checkable claim that is not verified: `WRONG_SPEC`, `OUTDATED_PRICE`, `BRAND_CONFUSION` |
+| `cited_urls` | rater | Every citation URL attached to the answer |
+| `status_or_error` | rater | Blank for a valid run, else `TRANSPORT_ERROR`, `REFUSAL`, or `NOT_APPLICABLE` |
+
+## 6. Inter-Rater Calibration
 
 Before scoring a full multi-platform batch:
 1. Have two raters independently score a frozen 10-answer calibration set.
