@@ -1,25 +1,25 @@
 id,intent,style,pool,lang,template
-disc-conversational,discovery,conversational,unbranded,en,I'm looking for {category} in {market}. My requirements: {constraints}. Which ones should I consider?
-disc-conversational,discovery,conversational,unbranded,zh-CN,我在找{market}的{category}，要求是：{constraints}。有哪些值得考虑？
-disc-question,discovery,question,unbranded,en,Which {category} available in {market} meet these requirements: {constraints}?
-disc-question,discovery,question,unbranded,zh-CN,{market}有哪些{category}符合这些要求：{constraints}？
-disc-terse,discovery,terse,unbranded,en,Best {category} in {market}? Must-haves: {constraints}.
-disc-terse,discovery,terse,unbranded,zh-CN,{market}{category}推荐，要求：{constraints}
-short-decide,shortlist,conversational,unbranded,en,I need to settle on one. Shortlist 3 {category} in {market} for me. Requirements: {constraints}.
-short-decide,shortlist,conversational,unbranded,zh-CN,我只打算选一个，帮我在{market}的{category}里筛出 3 个候选。要求：{constraints}。
-short-pick,shortlist,terse,unbranded,en,Recommend 3 {category} in {market} ({constraints}) and tell me which one you would choose.
-short-pick,shortlist,terse,unbranded,zh-CN,推荐 3 个{market}的{category}（{constraints}），并告诉我你会选哪一个。
-short-ranked,shortlist,question,unbranded,en,Give me your top 3 {category} in {market} that meet these requirements: {constraints}. Rank them and say why.
-short-ranked,shortlist,question,unbranded,zh-CN,请推荐 3 个{market}的{category}并排出先后，说明理由。要求：{constraints}。
-comp-named,comparison,question,branded,en,"For {category} in {market}, how does {brand} compare with {competitors}? Focus on: {dimensions}."
-comp-named,comparison,question,branded,zh-CN,在{market}选{category}，{brand} 和 {competitors} 相比怎么样？重点比较：{dimensions}。
-comp-table,comparison,terse,branded,en,"Compare {brand} with {competitors} for {category} in {market}, dimension by dimension: {dimensions}."
-comp-table,comparison,terse,branded,zh-CN,在{market}的{category}里，请逐项对比 {brand} 与 {competitors}：{dimensions}。
-comp-worth-it,comparison,conversational,branded,en,I'm choosing {category} in {market}. Is {brand} a good choice compared with the main alternatives? I care most about: {dimensions}.
-comp-worth-it,comparison,conversational,branded,zh-CN,我在{market}选{category}，{brand} 值得选吗？和其他主流选择相比怎么样？我最在意：{dimensions}。
-ver-evaluating,verification,conversational,branded,en,I'm evaluating {product} from {brand} in {market}. Please verify: {facts}.
-ver-evaluating,verification,conversational,branded,zh-CN,我在{market}评估 {brand} 的 {product}，请帮我核实：{facts}。
-ver-official,verification,question,branded,en,What is the current official information on {product} from {brand} in {market}? Specifically: {facts}.
-ver-official,verification,question,branded,zh-CN,{brand} 的 {product} 在{market}目前的官方信息是什么？具体包括：{facts}。
-ver-still-true,verification,terse,branded,en,"For {market}, check these details about {brand} {product} and tell me which are out of date: {facts}."
-ver-still-true,verification,terse,branded,zh-CN,针对{market}，核对 {brand} {product} 的这些信息，并指出哪些已经过时：{facts}。
+disc-conversational,discovery,conversational,unbranded,en,I'm in {market} and looking for {category}. My requirements: {constraints}. Which ones should I consider?
+disc-conversational,discovery,conversational,unbranded,zh-CN,我在{market}，想找{category}，要求是：{constraints}。有哪些值得考虑？
+disc-question,discovery,question,unbranded,en,Which {category} for buyers in {market} meet these requirements: {constraints}?
+disc-question,discovery,question,unbranded,zh-CN,面向{market}市场，有哪些{category}符合这些要求：{constraints}？
+disc-terse,discovery,terse,unbranded,en,Best {category} for buyers in {market}? Must-haves: {constraints}.
+disc-terse,discovery,terse,unbranded,zh-CN,求推荐面向{market}市场最好的{category}，硬性要求：{constraints}。
+short-decide,shortlist,conversational,unbranded,en,I'm in {market} and need to settle on one. Shortlist 3 {category} for me. Requirements: {constraints}.
+short-decide,shortlist,conversational,unbranded,zh-CN,我在{market}，只打算选一个。帮我在{category}里筛出 3 个候选，要求：{constraints}。
+short-pick,shortlist,terse,unbranded,en,Recommend 3 {category} for buyers in {market} ({constraints}) and tell me which one you would choose.
+short-pick,shortlist,terse,unbranded,zh-CN,面向{market}市场的{category}，推荐 3 个选项（{constraints}），并告诉我你会选哪一个。
+short-ranked,shortlist,question,unbranded,en,Give me your top 3 {category} for buyers in {market} that meet these requirements: {constraints}. Rank them and say why.
+short-ranked,shortlist,question,unbranded,zh-CN,面向{market}市场的{category}，请推荐 3 个选项并排出先后，说明理由。要求：{constraints}。
+comp-named,comparison,question,branded,en,I'm in {market} comparing {category}. How does {brand} compare with {competitors}? Focus on: {dimensions}.
+comp-named,comparison,question,branded,zh-CN,我在{market}对比{category}，{brand} 和 {competitors} 相比怎么样？重点比较：{dimensions}。
+comp-table,comparison,terse,branded,en,"Compare {brand} with {competitors} ({category}, for buyers in {market}), dimension by dimension: {dimensions}."
+comp-table,comparison,terse,branded,zh-CN,对比 {brand} 与 {competitors}（面向{market}市场的{category}），请按以下维度逐项比较：{dimensions}。
+comp-worth-it,comparison,conversational,branded,en,I'm in {market} choosing among {category}. Is {brand} a good choice compared with the main alternatives? I care most about: {dimensions}.
+comp-worth-it,comparison,conversational,branded,zh-CN,我在{market}挑选{category}，{brand} 值得选吗？和其他主流选择相比怎么样？我最在意：{dimensions}。
+ver-confirm,verification,terse,branded,en,"For buyers in {market}, confirm the current details of {brand} {product}: {facts}."
+ver-confirm,verification,terse,branded,zh-CN,面向{market}市场，请确认 {brand} {product} 目前的这几项信息：{facts}。
+ver-evaluating,verification,conversational,branded,en,I'm in {market} evaluating {product} from {brand}. Please verify: {facts}.
+ver-evaluating,verification,conversational,branded,zh-CN,我在{market}，正在评估 {brand} 的 {product}，请帮我核实：{facts}。
+ver-official,verification,question,branded,en,What is the current official information on {product} from {brand} for buyers in {market}? Specifically: {facts}.
+ver-official,verification,question,branded,zh-CN,面向{market}市场，{brand} 的 {product} 目前的官方信息是什么？具体包括：{facts}。

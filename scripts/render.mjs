@@ -96,14 +96,14 @@ function renderTemplateTable(templates, lang) {
 }
 
 const SLOT_NOTES_ZH = {
-  category: '买家要选的东西，用名词短语，例如“扫地机器人”',
-  market: '买家所在的市场，例如“美国”“国内”',
-  constraints: '真正会改变推荐结果的要求：预算、认证、尺寸、电压、起订量、部署方式',
+  category: '买家要选的东西，用名词短语，例如“扫地机器人”。供应商产地有影响时写进去（“中国的 PCBA 代工厂”）',
+  market: '买家所在的市场，例如“美国”“国内”。不是供应商所在地',
+  constraints: '来自买家调研、真正会改变推荐结果的要求：预算、认证、尺寸、电压、起订量、部署方式',
   brand: '目标品牌或公司名，按买家平时的写法',
-  product: '目标品牌的一个具体产品、型号或套餐',
-  competitors: '买家实际会拿来比较的具体竞品名',
+  product: '目标品牌的一个具体产品、型号、套餐或核心服务线',
+  competitors: '买家实际会拿来比较的具体竞品名（不能是目标品牌自己）',
   dimensions: '对比时重点看的方面',
-  facts: '要核实的事实，每一条都应在你的证据表里有答案',
+  facts: '要核实的事项，用中性说法（“当前官方售价”），每一条都应在你的证据表里有答案',
 };
 
 function renderSlotTable(lang) {
@@ -195,13 +195,17 @@ cp examples/profile.example.json my-brand.json   # then edit it
 node scripts/instantiate.mjs my-brand.json
 \`\`\`
 
-This writes \`out/<profile_id>/prompts.csv\`, \`prompts.jsonl\`, and a \`scoring-sheet.csv\` with one row per prompt and repeat. Use \`--langs zh-CN\` to generate only the language your buyers use, \`--repeats 5\` to change the number of repeats, and \`--out <dir>\` to choose the folder.
+This writes \`out/<profile_id>/prompts.csv\`, \`prompts.jsonl\`, a \`scoring-sheet.csv\` with one row per prompt and repeat, and \`profile.snapshot.json\`, the exact profile the prompts came from. Use \`--langs zh-CN\` to generate only the language your buyers use, \`--repeats 5\` to change the number of repeats, and \`--out <dir>\` to choose the folder.
+
+A profile holds either one \`constraints\` list or several named \`scenarios\`, each with its own requirement set. Every scenario is asked through all six unbranded templates, so two or three scenarios keep one lucky or unlucky requirement set from deciding the whole Mention and Top-3 result.
+
+Every prompt id carries a short hash of the profile (\`${example.prompts[0].id}\`). Editing any requirement changes the hash, so results from different versions of a profile cannot be mixed by accident.
 
 The bundled example profile produces ${example.prompts.length} prompts (${unbranded} unbranded, ${example.prompts.length - unbranded} branded); the full output is in [\`examples/instantiated/\`](./examples/instantiated/). Four of them:
 
 ${renderExampleTable(example, 'en')}
 
-The script refuses to write anything if a slot is missing, a placeholder is left unfilled, or an unbranded prompt would contain the target brand or product name.
+The script writes nothing if a slot is missing, a competitor is the target brand itself, or a category, market, or requirement names the target brand in any language's spelling. If the brand name is also a common word and the hit is a coincidence, pass \`--allow-brand-text\`.
 
 ## Templates
 
@@ -218,6 +222,7 @@ ${renderSlotTable('en')}
 - \`discovery\` and \`shortlist\` templates are **unbranded**: they never use \`{brand}\`, \`{product}\`, or \`{competitors}\`.
 - \`comparison\` and \`verification\` templates are **branded** and use \`{brand}\` exactly once.
 - Keep lists short. Real buyers state two or three requirements, not ten.
+- Write requirements from buyer research, not from your own differentiators. To compare brands fairly, run them through the same category, market, and scenarios and change only the brand-specific fields.
 
 ## Reference Prompts
 
@@ -305,13 +310,17 @@ cp examples/profile.example.json my-brand.json   # 然后按你的品牌修改
 node scripts/instantiate.mjs my-brand.json
 \`\`\`
 
-脚本会生成 \`out/<profile_id>/prompts.csv\`、\`prompts.jsonl\`，以及一份每条提问、每次重复各占一行的 \`scoring-sheet.csv\`。用 \`--langs zh-CN\` 可以只生成买家实际使用的语言，\`--repeats 5\` 调整重复次数，\`--out <目录>\` 指定输出位置。
+脚本会生成 \`out/<profile_id>/prompts.csv\`、\`prompts.jsonl\`、一份每条提问每次重复各占一行的 \`scoring-sheet.csv\`，以及 \`profile.snapshot.json\`（生成这批提问所用的档案原样）。用 \`--langs zh-CN\` 可以只生成买家实际使用的语言，\`--repeats 5\` 调整重复次数，\`--out <目录>\` 指定输出位置。
+
+档案里可以只写一组 \`constraints\`，也可以写多个带名字的 \`scenarios\`，每个场景有自己的一组要求。每个场景都会用全部六个无品牌模板各问一遍，所以写两三个场景，可以避免提及率和前三率被某一组恰好有利或不利的要求决定。
+
+每条提问的编号里带有档案内容的短哈希（\`${example.prompts[0].id}\`）。只要改动任何一条要求，哈希就会变，不同版本档案的结果不会被误混在一起。
 
 仓库自带的示例档案会生成 ${example.prompts.length} 条提问（无品牌 ${unbranded} 条，含品牌 ${example.prompts.length - unbranded} 条），完整输出见 [\`examples/instantiated/\`](./examples/instantiated/)。其中四条：
 
 ${renderExampleTable(example, 'zh-CN')}
 
-如果缺少槽位、有占位符没填上，或者无品牌提问里出现了目标品牌或产品名，脚本会报错并且不写出任何文件。
+如果缺少槽位、竞品里写了目标品牌自己，或者品类、市场、要求里出现了目标品牌名（任何一种语言的写法），脚本会报错并且不写出任何文件。如果品牌名恰好是个常用词、属于巧合，可以加 \`--allow-brand-text\`。
 
 ## 模板一览
 
@@ -328,6 +337,7 @@ ${renderSlotTable('zh-CN')}
 - \`discovery\` 和 \`shortlist\` 模板是**无品牌**的，不会使用 \`{brand}\`、\`{product}\`、\`{competitors}\`。
 - \`comparison\` 和 \`verification\` 模板是**含品牌**的，\`{brand}\` 恰好出现一次。
 - 列表要短。真实买家只会说两三条要求，不会一口气列十条。
+- 要求应来自买家调研，而不是自家的卖点。要公平比较多个品牌，请让它们使用相同的品类、市场和场景，只改品牌相关的字段。
 
 ## 参考提问
 
@@ -392,6 +402,7 @@ export function renderAll(prompts, templates, exampleProfile) {
     'examples/instantiated/prompts.csv': example.files['prompts.csv'],
     'examples/instantiated/prompts.jsonl': example.files['prompts.jsonl'],
     'examples/instantiated/scoring-sheet.csv': example.files['scoring-sheet.csv'],
+    'examples/instantiated/profile.snapshot.json': example.files['profile.snapshot.json'],
     'README.md': renderReadmeEn(prompts, templates, example),
     'README.zh-CN.md': renderReadmeZh(prompts, templates, example),
   };

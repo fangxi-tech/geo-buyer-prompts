@@ -12,7 +12,13 @@ Freeze three artifacts before collecting any baseline answers:
 
 ### Building the prompt set for a target
 
-Generate the prompt set from the templates: describe the target in a brand profile (category, market, requirements, brand, product, competitors, comparison dimensions, facts to verify) and run `node scripts/instantiate.mjs <profile.json>`. Every generated prompt applies to the target, and the generated `scoring-sheet.csv` already has one row per prompt and repeat. Freeze the profile together with the alias table and the evidence sheet: changing a requirement changes the question, so results from different profile versions are not comparable. Every item in the profile's `facts` list must have an entry in the evidence sheet.
+Generate the prompt set from the templates: describe the target in a brand profile (category, market, requirements, brand, product, competitors, comparison dimensions, facts to verify) and run `node scripts/instantiate.mjs <profile.json>`. Every generated prompt applies to the target, and the generated `scoring-sheet.csv` already has one row per prompt and repeat. Every item in the profile's `facts` list must have an entry in the evidence sheet.
+
+- **Freeze the profile** together with the alias table and the evidence sheet; the generated `profile.snapshot.json` is the copy to keep. Changing a requirement changes the question, so each prompt id carries a hash of the profile (`<profile_id>@<hash>`), and results with different hashes must not be pooled or compared as a trend.
+- **Use two or three scenarios.** One requirement set yields six unbranded prompts that all rise or fall together. Give the profile several `scenarios` taken from buyer research, and report Mention, Top-3, and First-Pick per scenario as well as pooled.
+- **Requirements come from buyers, not from the brand.** A profile whose requirements are the target's own differentiators measures how well the question was rigged, not visibility.
+- **Comparing brands** is only meaningful when they are run through the same category, market, and scenarios, with only the brand-specific fields (brand, product, competitors, facts) changed.
+- **Languages are separate measurements.** The `en` and `zh-CN` templates ask for the same thing but are not word-for-word equivalents; report them side by side, never pooled.
 
 The reference prompts in `data/prompts.json` each name a concrete category (espresso machines, PCBA contract manufacturers, CRM systems). If you score them directly instead of generating a set, score a target only on the prompts whose category it actually competes in and record every other one as `NOT_APPLICABLE` in `status_or_error`. A `NOT_APPLICABLE` row is excluded from every denominator.
 
@@ -70,7 +76,7 @@ The complete column set of [`scoring-sheet.csv`](./scoring-sheet.csv), in order.
 
 | Column | Filled by | Meaning |
 | --- | --- | --- |
-| `prompt_id` | dataset | Prompt identifier: `<profile_id>:<template_id>:<lang>` for generated sets, or the id from `data/prompts.json` |
+| `prompt_id` | dataset | Prompt identifier: `<profile_id>@<hash>:[<scenario>:]<template_id>:<lang>` for generated sets, or the id from `data/prompts.json` |
 | `industry` | dataset | Industry of the prompt |
 | `intent` | dataset | `discovery`, `shortlist`, `comparison`, or `verification` |
 | `market` | dataset | ISO 3166-1 alpha-2 market code |

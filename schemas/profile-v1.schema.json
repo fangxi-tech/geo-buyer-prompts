@@ -2,14 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/fangxi-tech/geo-buyer-prompts/schemas/profile-v1.schema.json",
   "title": "geo-buyer-prompts brand profile v1",
-  "description": "One brand, one category, one market. Supply each slot in every language you want prompts for.",
+  "description": "One brand, one category, one market. Supply each slot in every language you want prompts for. Give either one `constraints` list or several named `scenarios`.",
   "type": "object",
   "required": [
     "profile_id",
     "industry",
     "market",
     "category",
-    "constraints",
     "brand",
     "product",
     "competitors",
@@ -196,6 +195,72 @@
           }
         }
       }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "constraints"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "constraints": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "en": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 5,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "zh-CN": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 5,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
     }
-  }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "constraints"
+      ],
+      "not": {
+        "required": [
+          "scenarios"
+        ]
+      }
+    },
+    {
+      "required": [
+        "scenarios"
+      ],
+      "not": {
+        "required": [
+          "constraints"
+        ]
+      }
+    }
+  ]
 }

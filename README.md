@@ -26,35 +26,39 @@ cp examples/profile.example.json my-brand.json   # then edit it
 node scripts/instantiate.mjs my-brand.json
 ```
 
-This writes `out/<profile_id>/prompts.csv`, `prompts.jsonl`, and a `scoring-sheet.csv` with one row per prompt and repeat. Use `--langs zh-CN` to generate only the language your buyers use, `--repeats 5` to change the number of repeats, and `--out <dir>` to choose the folder.
+This writes `out/<profile_id>/prompts.csv`, `prompts.jsonl`, a `scoring-sheet.csv` with one row per prompt and repeat, and `profile.snapshot.json`, the exact profile the prompts came from. Use `--langs zh-CN` to generate only the language your buyers use, `--repeats 5` to change the number of repeats, and `--out <dir>` to choose the folder.
 
-The bundled example profile produces 24 prompts (12 unbranded, 12 branded); the full output is in [`examples/instantiated/`](./examples/instantiated/). Four of them:
+A profile holds either one `constraints` list or several named `scenarios`, each with its own requirement set. Every scenario is asked through all six unbranded templates, so two or three scenarios keep one lucky or unlucky requirement set from deciding the whole Mention and Top-3 result.
+
+Every prompt id carries a short hash of the profile (`example-espresso-us@66c412bc:small-kitchen:disc-conversational:en`). Editing any requirement changes the hash, so results from different versions of a profile cannot be mixed by accident.
+
+The bundled example profile produces 36 prompts (24 unbranded, 12 branded); the full output is in [`examples/instantiated/`](./examples/instantiated/). Four of them:
 
 | Template | Filled prompt |
 | --- | --- |
-| `disc-conversational` | I'm looking for compact home espresso machines in the US. My requirements: under $300; UL listed; fits on a 12-inch deep counter. Which ones should I consider? |
-| `short-pick` | Recommend 3 compact home espresso machines in the US (under $300; UL listed; fits on a 12-inch deep counter) and tell me which one you would choose. |
-| `comp-named` | For compact home espresso machines in the US, how does Example Appliances compare with Brand A and Brand B? Focus on: safety certifications; replacement-part availability; return shipping cost. |
-| `ver-evaluating` | I'm evaluating Model X1 from Example Appliances in the US. Please verify: voltage and plug type of the US edition; current official US retail price; whether the UL listing is active. |
+| `disc-conversational` | I'm in the US and looking for compact home espresso machines. My requirements: under $300; UL listed; fits on a 12-inch deep counter. Which ones should I consider? |
+| `short-pick` | Recommend 3 compact home espresso machines for buyers in the US (under $300; UL listed; fits on a 12-inch deep counter) and tell me which one you would choose. |
+| `comp-named` | I'm in the US comparing compact home espresso machines. How does Example Appliances compare with Brand A and Brand B? Focus on: safety certifications; replacement-part availability; return shipping cost. |
+| `ver-evaluating` | I'm in the US evaluating Model X1 from Example Appliances. Please verify: voltage and plug type of the US edition; current official US retail price; whether the UL listing is active. |
 
-The script refuses to write anything if a slot is missing, a placeholder is left unfilled, or an unbranded prompt would contain the target brand or product name.
+The script writes nothing if a slot is missing, a competitor is the target brand itself, or a category, market, or requirement names the target brand in any language's spelling. If the brand name is also a common word and the hit is a coincidence, pass `--allow-brand-text`.
 
 ## Templates
 
 | ID | Intent | Style | Template |
 | --- | --- | --- | --- |
-| `disc-conversational` | `discovery` | `conversational` | I'm looking for {category} in {market}. My requirements: {constraints}. Which ones should I consider? |
-| `disc-question` | `discovery` | `question` | Which {category} available in {market} meet these requirements: {constraints}? |
-| `disc-terse` | `discovery` | `terse` | Best {category} in {market}? Must-haves: {constraints}. |
-| `short-decide` | `shortlist` | `conversational` | I need to settle on one. Shortlist 3 {category} in {market} for me. Requirements: {constraints}. |
-| `short-pick` | `shortlist` | `terse` | Recommend 3 {category} in {market} ({constraints}) and tell me which one you would choose. |
-| `short-ranked` | `shortlist` | `question` | Give me your top 3 {category} in {market} that meet these requirements: {constraints}. Rank them and say why. |
-| `comp-named` | `comparison` | `question` | For {category} in {market}, how does {brand} compare with {competitors}? Focus on: {dimensions}. |
-| `comp-table` | `comparison` | `terse` | Compare {brand} with {competitors} for {category} in {market}, dimension by dimension: {dimensions}. |
-| `comp-worth-it` | `comparison` | `conversational` | I'm choosing {category} in {market}. Is {brand} a good choice compared with the main alternatives? I care most about: {dimensions}. |
-| `ver-evaluating` | `verification` | `conversational` | I'm evaluating {product} from {brand} in {market}. Please verify: {facts}. |
-| `ver-official` | `verification` | `question` | What is the current official information on {product} from {brand} in {market}? Specifically: {facts}. |
-| `ver-still-true` | `verification` | `terse` | For {market}, check these details about {brand} {product} and tell me which are out of date: {facts}. |
+| `disc-conversational` | `discovery` | `conversational` | I'm in {market} and looking for {category}. My requirements: {constraints}. Which ones should I consider? |
+| `disc-question` | `discovery` | `question` | Which {category} for buyers in {market} meet these requirements: {constraints}? |
+| `disc-terse` | `discovery` | `terse` | Best {category} for buyers in {market}? Must-haves: {constraints}. |
+| `short-decide` | `shortlist` | `conversational` | I'm in {market} and need to settle on one. Shortlist 3 {category} for me. Requirements: {constraints}. |
+| `short-pick` | `shortlist` | `terse` | Recommend 3 {category} for buyers in {market} ({constraints}) and tell me which one you would choose. |
+| `short-ranked` | `shortlist` | `question` | Give me your top 3 {category} for buyers in {market} that meet these requirements: {constraints}. Rank them and say why. |
+| `comp-named` | `comparison` | `question` | I'm in {market} comparing {category}. How does {brand} compare with {competitors}? Focus on: {dimensions}. |
+| `comp-table` | `comparison` | `terse` | Compare {brand} with {competitors} ({category}, for buyers in {market}), dimension by dimension: {dimensions}. |
+| `comp-worth-it` | `comparison` | `conversational` | I'm in {market} choosing among {category}. Is {brand} a good choice compared with the main alternatives? I care most about: {dimensions}. |
+| `ver-confirm` | `verification` | `terse` | For buyers in {market}, confirm the current details of {brand} {product}: {facts}. |
+| `ver-evaluating` | `verification` | `conversational` | I'm in {market} evaluating {product} from {brand}. Please verify: {facts}. |
+| `ver-official` | `verification` | `question` | What is the current official information on {product} from {brand} for buyers in {market}? Specifically: {facts}. |
 
 Each intent has three styles (`question`, `conversational`, `terse`) that ask for the same thing in different words, so you can see how much an engine's answer depends on phrasing rather than on your brand.
 
@@ -64,18 +68,19 @@ Templates exist in English and Simplified Chinese. For another market language, 
 
 | Slot | Type | What to supply |
 | --- | --- | --- |
-| `{category}` | text | Plural noun phrase for what the buyer is choosing, e.g. "robot vacuums" |
-| `{market}` | text | Where the buyer is shopping, as it reads after "in", e.g. "the US" |
-| `{constraints}` | list (1-5 phrases) | Decision-changing requirements: budget, certification, size, voltage, MOQ, deployment |
+| `{category}` | text | Plural noun phrase for what the buyer is choosing, e.g. "robot vacuums". Include the supplier origin when it matters ("Chinese PCBA contract manufacturers") |
+| `{market}` | text | The market the buyer is in, as it reads after "in", e.g. "the US". Not where the supplier is located |
+| `{constraints}` | list (1-5 phrases) | Decision-changing requirements taken from buyer research: budget, certification, size, voltage, MOQ, deployment |
 | `{brand}` | text | The target brand or company name exactly as buyers write it |
-| `{product}` | text | One specific product, model, or plan of the target brand |
-| `{competitors}` | list (1-5 phrases) | Named alternatives the buyer would realistically compare against |
+| `{product}` | text | One specific product, model, plan, or core service line of the target brand |
+| `{competitors}` | list (1-5 phrases) | Named alternatives the buyer would realistically compare against (never the target itself) |
 | `{dimensions}` | list (1-5 phrases) | What the comparison should focus on |
-| `{facts}` | list (1-5 phrases) | Checkable facts to verify, each covered by your evidence sheet |
+| `{facts}` | list (1-5 phrases) | Neutral things to check ("current official price"), each covered by your evidence sheet |
 
 - `discovery` and `shortlist` templates are **unbranded**: they never use `{brand}`, `{product}`, or `{competitors}`.
 - `comparison` and `verification` templates are **branded** and use `{brand}` exactly once.
 - Keep lists short. Real buyers state two or three requirements, not ten.
+- Write requirements from buyer research, not from your own differentiators. To compare brands fairly, run them through the same category, market, and scenarios and change only the brand-specific fields.
 
 ## Reference Prompts
 

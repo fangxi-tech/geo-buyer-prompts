@@ -26,35 +26,39 @@ cp examples/profile.example.json my-brand.json   # 然后按你的品牌修改
 node scripts/instantiate.mjs my-brand.json
 ```
 
-脚本会生成 `out/<profile_id>/prompts.csv`、`prompts.jsonl`，以及一份每条提问、每次重复各占一行的 `scoring-sheet.csv`。用 `--langs zh-CN` 可以只生成买家实际使用的语言，`--repeats 5` 调整重复次数，`--out <目录>` 指定输出位置。
+脚本会生成 `out/<profile_id>/prompts.csv`、`prompts.jsonl`、一份每条提问每次重复各占一行的 `scoring-sheet.csv`，以及 `profile.snapshot.json`（生成这批提问所用的档案原样）。用 `--langs zh-CN` 可以只生成买家实际使用的语言，`--repeats 5` 调整重复次数，`--out <目录>` 指定输出位置。
 
-仓库自带的示例档案会生成 24 条提问（无品牌 12 条，含品牌 12 条），完整输出见 [`examples/instantiated/`](./examples/instantiated/)。其中四条：
+档案里可以只写一组 `constraints`，也可以写多个带名字的 `scenarios`，每个场景有自己的一组要求。每个场景都会用全部六个无品牌模板各问一遍，所以写两三个场景，可以避免提及率和前三率被某一组恰好有利或不利的要求决定。
+
+每条提问的编号里带有档案内容的短哈希（`example-espresso-us@66c412bc:small-kitchen:disc-conversational:en`）。只要改动任何一条要求，哈希就会变，不同版本档案的结果不会被误混在一起。
+
+仓库自带的示例档案会生成 36 条提问（无品牌 24 条，含品牌 12 条），完整输出见 [`examples/instantiated/`](./examples/instantiated/)。其中四条：
 
 | 模板 | 填好的提问 |
 | --- | --- |
-| `disc-conversational` | 我在找美国的小型家用意式咖啡机，要求是：300 美元以内；通过 UL 认证；能放进 12 英寸深的台面。有哪些值得考虑？ |
-| `short-pick` | 推荐 3 个美国的小型家用意式咖啡机（300 美元以内；通过 UL 认证；能放进 12 英寸深的台面），并告诉我你会选哪一个。 |
-| `comp-named` | 在美国选小型家用意式咖啡机，Example Appliances 和品牌 A、品牌 B 相比怎么样？重点比较：安全认证；替换配件供应；退换货运费。 |
-| `ver-evaluating` | 我在美国评估 Example Appliances 的 Model X1，请帮我核实：美版的电压与插头类型；当前美国官方零售价；UL 认证是否有效。 |
+| `disc-conversational` | 我在美国，想找小型家用意式咖啡机，要求是：300 美元以内；通过 UL 认证；能放进 12 英寸深的台面。有哪些值得考虑？ |
+| `short-pick` | 面向美国市场的小型家用意式咖啡机，推荐 3 个选项（300 美元以内；通过 UL 认证；能放进 12 英寸深的台面），并告诉我你会选哪一个。 |
+| `comp-named` | 我在美国对比小型家用意式咖啡机，Example Appliances 和品牌 A、品牌 B 相比怎么样？重点比较：安全认证；替换配件供应；退换货运费。 |
+| `ver-evaluating` | 我在美国，正在评估 Example Appliances 的 Model X1，请帮我核实：美版的电压与插头类型；当前美国官方零售价；UL 认证是否有效。 |
 
-如果缺少槽位、有占位符没填上，或者无品牌提问里出现了目标品牌或产品名，脚本会报错并且不写出任何文件。
+如果缺少槽位、竞品里写了目标品牌自己，或者品类、市场、要求里出现了目标品牌名（任何一种语言的写法），脚本会报错并且不写出任何文件。如果品牌名恰好是个常用词、属于巧合，可以加 `--allow-brand-text`。
 
 ## 模板一览
 
 | 编号 | 意图 | 问法 | 模板 |
 | --- | --- | --- | --- |
-| `disc-conversational` | `discovery` | `conversational` | 我在找{market}的{category}，要求是：{constraints}。有哪些值得考虑？ |
-| `disc-question` | `discovery` | `question` | {market}有哪些{category}符合这些要求：{constraints}？ |
-| `disc-terse` | `discovery` | `terse` | {market}{category}推荐，要求：{constraints} |
-| `short-decide` | `shortlist` | `conversational` | 我只打算选一个，帮我在{market}的{category}里筛出 3 个候选。要求：{constraints}。 |
-| `short-pick` | `shortlist` | `terse` | 推荐 3 个{market}的{category}（{constraints}），并告诉我你会选哪一个。 |
-| `short-ranked` | `shortlist` | `question` | 请推荐 3 个{market}的{category}并排出先后，说明理由。要求：{constraints}。 |
-| `comp-named` | `comparison` | `question` | 在{market}选{category}，{brand} 和 {competitors} 相比怎么样？重点比较：{dimensions}。 |
-| `comp-table` | `comparison` | `terse` | 在{market}的{category}里，请逐项对比 {brand} 与 {competitors}：{dimensions}。 |
-| `comp-worth-it` | `comparison` | `conversational` | 我在{market}选{category}，{brand} 值得选吗？和其他主流选择相比怎么样？我最在意：{dimensions}。 |
-| `ver-evaluating` | `verification` | `conversational` | 我在{market}评估 {brand} 的 {product}，请帮我核实：{facts}。 |
-| `ver-official` | `verification` | `question` | {brand} 的 {product} 在{market}目前的官方信息是什么？具体包括：{facts}。 |
-| `ver-still-true` | `verification` | `terse` | 针对{market}，核对 {brand} {product} 的这些信息，并指出哪些已经过时：{facts}。 |
+| `disc-conversational` | `discovery` | `conversational` | 我在{market}，想找{category}，要求是：{constraints}。有哪些值得考虑？ |
+| `disc-question` | `discovery` | `question` | 面向{market}市场，有哪些{category}符合这些要求：{constraints}？ |
+| `disc-terse` | `discovery` | `terse` | 求推荐面向{market}市场最好的{category}，硬性要求：{constraints}。 |
+| `short-decide` | `shortlist` | `conversational` | 我在{market}，只打算选一个。帮我在{category}里筛出 3 个候选，要求：{constraints}。 |
+| `short-pick` | `shortlist` | `terse` | 面向{market}市场的{category}，推荐 3 个选项（{constraints}），并告诉我你会选哪一个。 |
+| `short-ranked` | `shortlist` | `question` | 面向{market}市场的{category}，请推荐 3 个选项并排出先后，说明理由。要求：{constraints}。 |
+| `comp-named` | `comparison` | `question` | 我在{market}对比{category}，{brand} 和 {competitors} 相比怎么样？重点比较：{dimensions}。 |
+| `comp-table` | `comparison` | `terse` | 对比 {brand} 与 {competitors}（面向{market}市场的{category}），请按以下维度逐项比较：{dimensions}。 |
+| `comp-worth-it` | `comparison` | `conversational` | 我在{market}挑选{category}，{brand} 值得选吗？和其他主流选择相比怎么样？我最在意：{dimensions}。 |
+| `ver-confirm` | `verification` | `terse` | 面向{market}市场，请确认 {brand} {product} 目前的这几项信息：{facts}。 |
+| `ver-evaluating` | `verification` | `conversational` | 我在{market}，正在评估 {brand} 的 {product}，请帮我核实：{facts}。 |
+| `ver-official` | `verification` | `question` | 面向{market}市场，{brand} 的 {product} 目前的官方信息是什么？具体包括：{facts}。 |
 
 每类意图有三种问法（`question` 提问式、`conversational` 对话式、`terse` 简短式），问的是同一件事，用来观察 AI 的回答有多少取决于问法，而不是取决于你的品牌。
 
@@ -64,18 +68,19 @@ node scripts/instantiate.mjs my-brand.json
 
 | 槽位 | 类型 | 填什么 |
 | --- | --- | --- |
-| `{category}` | 文本 | 买家要选的东西，用名词短语，例如“扫地机器人” |
-| `{market}` | 文本 | 买家所在的市场，例如“美国”“国内” |
-| `{constraints}` | 列表（1-5 条短语） | 真正会改变推荐结果的要求：预算、认证、尺寸、电压、起订量、部署方式 |
+| `{category}` | 文本 | 买家要选的东西，用名词短语，例如“扫地机器人”。供应商产地有影响时写进去（“中国的 PCBA 代工厂”） |
+| `{market}` | 文本 | 买家所在的市场，例如“美国”“国内”。不是供应商所在地 |
+| `{constraints}` | 列表（1-5 条短语） | 来自买家调研、真正会改变推荐结果的要求：预算、认证、尺寸、电压、起订量、部署方式 |
 | `{brand}` | 文本 | 目标品牌或公司名，按买家平时的写法 |
-| `{product}` | 文本 | 目标品牌的一个具体产品、型号或套餐 |
-| `{competitors}` | 列表（1-5 条短语） | 买家实际会拿来比较的具体竞品名 |
+| `{product}` | 文本 | 目标品牌的一个具体产品、型号、套餐或核心服务线 |
+| `{competitors}` | 列表（1-5 条短语） | 买家实际会拿来比较的具体竞品名（不能是目标品牌自己） |
 | `{dimensions}` | 列表（1-5 条短语） | 对比时重点看的方面 |
-| `{facts}` | 列表（1-5 条短语） | 要核实的事实，每一条都应在你的证据表里有答案 |
+| `{facts}` | 列表（1-5 条短语） | 要核实的事项，用中性说法（“当前官方售价”），每一条都应在你的证据表里有答案 |
 
 - `discovery` 和 `shortlist` 模板是**无品牌**的，不会使用 `{brand}`、`{product}`、`{competitors}`。
 - `comparison` 和 `verification` 模板是**含品牌**的，`{brand}` 恰好出现一次。
 - 列表要短。真实买家只会说两三条要求，不会一口气列十条。
+- 要求应来自买家调研，而不是自家的卖点。要公平比较多个品牌，请让它们使用相同的品类、市场和场景，只改品牌相关的字段。
 
 ## 参考提问
 
