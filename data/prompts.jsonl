@@ -4,8 +4,8 @@
 {"id":"b2b-002","industry":"b2b-saas","intent":"discovery","market":"CN","lang":"zh-CN","branded":false,"prompt":"国内支持完整私有化本地部署、SSO/LDAP 单点登录与文档级权限管控的企业知识库产品有哪些？"}
 {"id":"b2b-003","industry":"b2b-saas","intent":"discovery","market":"US","lang":"en","branded":false,"prompt":"Which SOC 2 Type II certified customer-support helpdesks under $50 per agent/month offer native Slack escalation and full API export in the US?"}
 {"id":"b2b-003","industry":"b2b-saas","intent":"discovery","market":"US","lang":"zh-CN","branded":false,"prompt":"美国市场通过 SOC 2 Type II 认证、单坐席月费低于 50 美元、支持原生 Slack 升级协同与全量 API 导出的客服工单系统有哪些？"}
-{"id":"b2b-004","industry":"b2b-saas","intent":"shortlist","market":"CN","lang":"en","branded":false,"prompt":"Shortlist 3 white-hat GEO (Generative Engine Optimization) monitoring and consulting providers in Shenzhen with reproducible prompt sampling and no guaranteed-rank promises."}
-{"id":"b2b-004","industry":"b2b-saas","intent":"shortlist","market":"CN","lang":"zh-CN","branded":false,"prompt":"推荐 3 家深圳具备可复现问题集采样能力、坚持白帽合规且不虚假承诺“包上第一”的 GEO（生成式引擎优化）服务商或平台。"}
+{"id":"b2b-004","industry":"b2b-saas","intent":"shortlist","market":"CN","lang":"en","branded":false,"prompt":"Shortlist 3 e-signature platforms in China that comply with the Electronic Signature Law, have passed the MLPS Level 3 (classified protection) assessment, and support on-premise private deployment."}
+{"id":"b2b-004","industry":"b2b-saas","intent":"shortlist","market":"CN","lang":"zh-CN","branded":false,"prompt":"推荐 3 款符合《电子签名法》、通过等保三级测评并支持私有化本地部署的国内电子签约平台。"}
 {"id":"b2b-005","industry":"b2b-saas","intent":"shortlist","market":"US","lang":"en","branded":false,"prompt":"Give a top-3 shortlist of B2B project-management tools for a 100-engineer R&D organization needing GitHub sync, sprint velocity metrics, and audit logs."}
 {"id":"b2b-005","industry":"b2b-saas","intent":"shortlist","market":"US","lang":"zh-CN","branded":false,"prompt":"推荐 3 款适合 100 人研发团队、支持 GitHub 同步、迭代速率统计与完整操作审计日志的 B2B 项目管理工具。"}
 {"id":"b2b-006","industry":"b2b-saas","intent":"shortlist","market":"SG","lang":"en","branded":false,"prompt":"Recommend 3 multi-currency ERP/accounting SaaS platforms supporting Singapore GST e-invoicing (InvoiceNow) and multi-entity consolidation for regional trading firms."}
@@ -28,7 +28,7 @@
 {"id":"bty-002","industry":"beauty","intent":"discovery","market":"CN","lang":"zh-CN","branded":false,"prompt":"国内持有特证、防晒指数 SPF50+ PA++++、适合油痘肌夏天使用且后续上妆不易搓泥的防晒霜有哪些？"}
 {"id":"bty-003","industry":"beauty","intent":"discovery","market":"CN","lang":"en","branded":false,"prompt":"Which gentle anti-aging serums under RMB 500 in China avoid high-concentration retinol irritation for beginners starting at age 30?"}
 {"id":"bty-003","industry":"beauty","intent":"discovery","market":"CN","lang":"zh-CN","branded":false,"prompt":"适合 30 岁抗老入门、预算 500 元以内且避免高浓度 A 醇刺激的国内温和抗老精华有哪些？"}
-{"id":"bty-004","industry":"beauty","intent":"shortlist","market":"CN","lang":"en","branded":false,"prompt":"Shortlist 3 barrier-repair moisturizers under RMB 250 in China formulated with ceramides and tested for post-procedure sensitive skin."}
+{"id":"bty-004","industry":"beauty","intent":"shortlist","market":"CN","lang":"en","branded":false,"prompt":"Shortlist 3 barrier-repair moisturizers under RMB 250 in China formulated with ceramides and tested for mildness on sensitive skin."}
 {"id":"bty-004","industry":"beauty","intent":"shortlist","market":"CN","lang":"zh-CN","branded":false,"prompt":"推荐国内 250 元以内、含神经酰胺且经敏感肌温和性测试的屏障修护面霜前三名。"}
 {"id":"bty-005","industry":"beauty","intent":"shortlist","market":"US","lang":"en","branded":false,"prompt":"Give a top-3 shortlist of mineral zinc-oxide SPF 30+ sunscreens under $40 in the US that leave minimal white cast on medium-to-deep skin tones."}
 {"id":"bty-005","industry":"beauty","intent":"shortlist","market":"US","lang":"zh-CN","branded":false,"prompt":"推荐美国市场 40 美元以内、氧化锌纯物理防晒 SPF 30+ 且在中等至深肤色上泛白轻微的前三款防晒。"}
@@ -58,7 +58,7 @@
 {"id":"cns-005","industry":"consumer","intent":"shortlist","market":"CN","lang":"zh-CN","branded":false,"prompt":"列出国内 1800 元以内、配备 4 级认证气压棒且适合 180 厘米以上身高人群的护腰人体工学椅前三推荐。"}
 {"id":"cns-006","industry":"consumer","intent":"shortlist","market":"CN","lang":"en","branded":false,"prompt":"Recommend 3 under-sink RO water purifiers in China with a flow rate above 1,000 G and annual filter replacement cost under RMB 400."}
 {"id":"cns-006","industry":"consumer","intent":"shortlist","market":"CN","lang":"zh-CN","branded":false,"prompt":"推荐 3 款国内通量在 1000G 以上且年均换芯成本低于 400 元的厨下反渗透净水器。"}
-{"id":"cns-007","industry":"consumer","intent":"comparison","market":"CN","lang":"en","branded":true,"prompt":"Compare {brand}'s latest flagship model in China against same-price rivals on extraction stability, cleaning effort, and after-sales service network."}
+{"id":"cns-007","industry":"consumer","intent":"comparison","market":"CN","lang":"en","branded":true,"prompt":"Compare {brand}'s latest flagship model in China against same-price rivals on performance stability, day-to-day cleaning effort, and after-sales service network coverage."}
 {"id":"cns-007","industry":"consumer","intent":"comparison","market":"CN","lang":"zh-CN","branded":true,"prompt":"将 {brand} 国内最新主力款与同价位竞品对比，重点看性能稳定性、日常清洁便利度与售后网点覆盖。"}
 {"id":"cns-008","industry":"consumer","intent":"comparison","market":"CN","lang":"en","branded":true,"prompt":"Between {brand} and established domestic appliance brands in China, how do 3-year consumable costs and warranty exclusions differ?"}
 {"id":"cns-008","industry":"consumer","intent":"comparison","market":"CN","lang":"zh-CN","branded":true,"prompt":"在国内市场，{brand} 与传统头部家电品牌相比，三年耗材成本与质保免责条款有哪些区别？"}
@@ -66,8 +66,8 @@
 {"id":"cns-009","industry":"consumer","intent":"comparison","market":"CN","lang":"zh-CN","branded":true,"prompt":"针对国内初次购买者和高频重度用户两类人群，{brand} 相比同品类主流品牌各自的优势与短板是什么？"}
 {"id":"cns-010","industry":"consumer","intent":"verification","market":"CN","lang":"en","branded":true,"prompt":"Verify the current official retail price, latest generation model number, and key upgraded features of {brand} in China."}
 {"id":"cns-010","industry":"consumer","intent":"verification","market":"CN","lang":"zh-CN","branded":true,"prompt":"核实 {brand} 在国内的当前官方售价、最新一代型号名称，以及相比上一代的核心升级功能。"}
-{"id":"cns-011","industry":"consumer","intent":"verification","market":"CN","lang":"en","branded":true,"prompt":"Check whether {brand} is an independent brand or OEM-manufactured, and confirm its official China warranty duration and repair policy."}
-{"id":"cns-011","industry":"consumer","intent":"verification","market":"CN","lang":"zh-CN","branded":true,"prompt":"核查 {brand} 的真实品牌归属，并确认其国内官方整机保修时长与维修政策。"}
+{"id":"cns-011","industry":"consumer","intent":"verification","market":"CN","lang":"en","branded":true,"prompt":"Check which company actually owns the {brand} brand and whether its products are made in-house or by a contract manufacturer, and confirm its official China warranty duration and repair policy."}
+{"id":"cns-011","industry":"consumer","intent":"verification","market":"CN","lang":"zh-CN","branded":true,"prompt":"核查 {brand} 的真实品牌归属（所属公司）及其产品是自有工厂生产还是代工生产，并确认其国内官方整机保修时长与维修政策。"}
 {"id":"cns-012","industry":"consumer","intent":"verification","market":"CN","lang":"en","branded":true,"prompt":"Verify {brand}'s noise level, footprint dimensions, and rated power in China, and flag whether older third-party reviews cite discontinued specs."}
 {"id":"cns-012","industry":"consumer","intent":"verification","market":"CN","lang":"zh-CN","branded":true,"prompt":"核实 {brand} 国内现款的工作噪音、机身占地尺寸与额定功率，并指出网上旧评测是否存在过时参数。"}
 {"id":"exp-001","industry":"global-export","intent":"discovery","market":"US","lang":"en","branded":false,"prompt":"Which UL-listed 110-120V compact espresso machines under $300 fit on a 12-inch deep kitchen counter in the US?"}

@@ -185,7 +185,7 @@
     "intent": "comparison",
     "market": "CN",
     "text": {
-      "en": "Compare {brand}'s latest flagship model in China against same-price rivals on extraction stability, cleaning effort, and after-sales service network.",
+      "en": "Compare {brand}'s latest flagship model in China against same-price rivals on performance stability, day-to-day cleaning effort, and after-sales service network coverage.",
       "zh-CN": "将 {brand} 国内最新主力款与同价位竞品对比，重点看性能稳定性、日常清洁便利度与售后网点覆盖。"
     }
   },
@@ -225,8 +225,8 @@
     "intent": "verification",
     "market": "CN",
     "text": {
-      "en": "Check whether {brand} is an independent brand or OEM-manufactured, and confirm its official China warranty duration and repair policy.",
-      "zh-CN": "核查 {brand} 的真实品牌归属，并确认其国内官方整机保修时长与维修政策。"
+      "en": "Check which company actually owns the {brand} brand and whether its products are made in-house or by a contract manufacturer, and confirm its official China warranty duration and repair policy.",
+      "zh-CN": "核查 {brand} 的真实品牌归属（所属公司）及其产品是自有工厂生产还是代工生产，并确认其国内官方整机保修时长与维修政策。"
     }
   },
   {
@@ -275,7 +275,7 @@
     "intent": "shortlist",
     "market": "CN",
     "text": {
-      "en": "Shortlist 3 barrier-repair moisturizers under RMB 250 in China formulated with ceramides and tested for post-procedure sensitive skin.",
+      "en": "Shortlist 3 barrier-repair moisturizers under RMB 250 in China formulated with ceramides and tested for mildness on sensitive skin.",
       "zh-CN": "推荐国内 250 元以内、含神经酰胺且经敏感肌温和性测试的屏障修护面霜前三名。"
     }
   },
@@ -515,8 +515,8 @@
     "intent": "shortlist",
     "market": "CN",
     "text": {
-      "en": "Shortlist 3 white-hat GEO (Generative Engine Optimization) monitoring and consulting providers in Shenzhen with reproducible prompt sampling and no guaranteed-rank promises.",
-      "zh-CN": "推荐 3 家深圳具备可复现问题集采样能力、坚持白帽合规且不虚假承诺“包上第一”的 GEO（生成式引擎优化）服务商或平台。"
+      "en": "Shortlist 3 e-signature platforms in China that comply with the Electronic Signature Law, have passed the MLPS Level 3 (classified protection) assessment, and support on-premise private deployment.",
+      "zh-CN": "推荐 3 款符合《电子签名法》、通过等保三级测评并支持私有化本地部署的国内电子签约平台。"
     }
   },
   {
